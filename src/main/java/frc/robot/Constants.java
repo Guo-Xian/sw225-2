@@ -18,12 +18,19 @@ public final class Constants {
   }
 
   public static class CanIds  {
-    public static final int kGoodMotor_ID = 1;
+    public static final int kTestMotor_ID = 9;
     // public static final int k = 2;
   }
   
   public static class VisionID {
     public static final String CCD_ID= "limelight";
+  }
+  public static class VisionConstants {
+    public static final float kP = 1;
+    public static final float kI = 0;
+    public static final float kD = 0;
+    public static final float MaxAngSpeed = 5;
+    public static final float tx = 2; 
   }
   
 }
