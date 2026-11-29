@@ -1,0 +1,780 @@
+0:033 秒This is the F FRC roundtable coming to you all the way from Minnesota. Your
+0:099 秒host team 202 Nightcrawler presents this weekly F FRC gathering where FIRST robotics competition teams take
+0:1818 秒cooperition off the field. Share your knowledge, give and get advice, solve a challenge, or celebrate what makes your team special.
+0:2929 秒3 2 1 go.
+0:3232 秒[Music]
+0:3737 秒All right, welcome everybody. The Sunday night call. One one more week until competition or I guess maybe four days
+0:4444 秒until competition at uh for week one for a lot of us in Minnesota that's in Duth. So I look
+0:5151 秒forward to seeing anyone else who's on the call who's going to be heading up there. Uh tonight's call is all about autonomous programming. Uh Aomia Mesen
+1:011 分鐘 1 秒who's our autonomous lead. It's a new role for the Nightcrawler this year. Um we have our programming captain and now we have a student dedicated to
+1:081 分鐘 8 秒autonomous which ends up being almost half of all the code on the robot oftentimes. Um, so
+1:161 分鐘 16 秒we we decided to put AOMI in charge of of our autonomous this year and we're doing some things different this year
+1:221 分鐘 22 秒which I'm sure AOMI will talk about, but the floor is yours. Go ahead, take it away.
+1:301 分鐘 30 秒Hi. Okay, Scott basically kind of introduced me right now, but my name is Aomia. I'm on team 252 Nightcrawler. And
+1:371 分鐘 37 秒um, especially in the last few weeks, I've talked to a lot of different teams about how they do their autos. And a lot of the questions that I've gotten have
+1:451 分鐘 45 秒been about Path Planner and how we're using Path Planner, especially since we just started using it last year. And then talking with Scott, uh, we also got
+1:531 分鐘 53 秒a lot of questions about command composition and how we're getting our robot to actually perform all these tasks in auto. So, I thought I would
+2:022 分鐘 2 秒talk about that tonight. Let me share my screen.
+2:122 分鐘 12 秒Can we see that? Yes. Okay.
+2:172 分鐘 17 秒Um, so just to summarize what I'm going to talk about in the presentation, first I'm going to talk about the changes in how we do autos because in the last three years we've had three different
+2:262 分鐘 26 秒strategies with how we're implementing different apps and uh ways that we use it in code. And then I'm going to talk about the Pathfinder GUI because that's
+2:342 分鐘 34 秒also something that we get a lot of questions about how to use all of its new features, especially with the 2025 update. And then I'm going to talk about
+2:432 分鐘 43 秒um key auto classes as in like what we use in our code to either interact with the path planner GUI itself or just how
+2:512 分鐘 51 秒we're doing autos this year. And then we're also going to talk about oops command composition. So things like
+2:582 分鐘 58 秒sequential commands and parallel commands. and we'll have a few examples of those and then we'll talk about how we actually create a new auto class. So
+3:073 分鐘 7 秒these last uh four bullets will be a demonstration in actual code. Um and then pathpler GUI also be a demo. And
+3:153 分鐘 15 秒then our last point is choosing autos without deploying. This is a feature that um we implement so that it's much easier for us as a drive team and going
+3:243 分鐘 24 秒down to play actual matches. It's easier for us to change our autos without having to deploy every time to the robot. Um, that's something we'll talk about at the very end though once we have our auto.
+3:353 分鐘 35 秒Um, okay. So, first I wanted to talk about comparing autos within the last three years at least for Nightcrawler. I
+3:423 分鐘 42 秒was not on the team for 2023 charged up, but looking back at our code, we were not using path planner. Um, a lot of the
+3:483 分鐘 48 秒points that we used to or the way that we followed our autos is we had manual points. So, we'd have to create a new
+3:553 分鐘 55 秒pose 2D like you can see here with our X and Y and then our rotational value. And then we'd also use the WPIB uh
+4:044 分鐘 4 秒trajectory generator class to actually use our drivetrain and all the different elements of our robot to drive that pose
+4:114 分鐘 11 秒between those two points. And we also had manual configuration. So, you can see it's a bit cut off here, but we
+4:184 分鐘 18 秒would implement our own max velocities, accelerations. So it was a lot more manual path generation. Um I think again
+4:264 分鐘 26 秒I was not on the team during 23 during 2023 but this took longer than maybe
+4:334 分鐘 33 秒autos that we make this year because of the measuring and there's a lot more classes to keep track of. Um so then in
+4:424 分鐘 42 秒comparison to 2020 the name did not change but this is 2024 autos. So last year uh we started using
+4:524 分鐘 52 秒path planner which was my first year on the team and I experimented a lot with path planner initially in the beginning of the season. So in path planner
+5:005 分鐘there's you can create paths which are between it's kind of like the different chunks of an auto if you think about it. So
+5:075 分鐘 7 秒going between like the reef and the station this year and then you can also make autos which is when you're stringing together all your paths. So we
+5:155 分鐘 15 秒used path planner for kind of everything in autos last year. So you can see here like where we're keeping track of our autos in this enu. Uh for each auto
+5:235 分鐘 23 秒we're actually creating a new path planner auto. So this is followed using the G the the GUI because path planner
+5:315 分鐘 31 秒is like a custom motion trajectory follower and it would handle all that path following and all those points for
+5:395 分鐘 39 秒you. And I'm going to demonstrate using the GUI but it was a lot easier than measuring out each point because you can visualize where your robot is going to
+5:475 分鐘 47 秒move. It had a pretty nice interface to drag and drop points instead of manually entering those points.
+5:555 分鐘 55 秒And then transitioning to 2025, we're still using Path Planner, but we're using Path Planner now for the paths
+6:026 分鐘 2 秒again to make it faster and easier to actually get those points um and use the visualizing software. But instead of
+6:126 分鐘 12 秒instead of using path planner autos the auto implementation to string all the paths together and then add our custom
+6:196 分鐘 19 秒commands instead of doing that we're actually following those paths with our own path followers in the code. So here you can see like hard code and auto
+6:276 分鐘 27 秒class. Um I'll use this as an example later but you can see we're using a follow path command method and this is
+6:346 分鐘 34 秒actually through autobuilder. So in the second picture down on the left, this autobuilder follow path is what auto
+6:436 分鐘 43 秒with is what path planner would already do if you were running the autos directly through path planner. So if we go back to 2024
+6:506 分鐘 50 秒um you can see over here in this autos folder see all the different paths that are strung together. So path planner would use that follow path method
+6:596 分鐘 59 秒already to follow between those points but now we're writing that manually in code and hardcoded classes in our
+7:077 分鐘 7 秒project. Um and there's a lot of reasons for that and we'll go through some of those more throughout the rest of the presentation. But uh one of our biggest
+7:167 分鐘 16 秒reasons was it's easier to implement more complex commands. So things that use vision for example. Um, also I'll
+7:257 分鐘 25 秒show this more in the GUI, but yeah, in general creating new commands, having parameters, uh, complexity, it's also a
+7:337 分鐘 33 秒good experience for programmers to actually write out these commands. Um, in like teleyop commands too, there's a
+7:407 分鐘 40 秒lot of different strategies and methods that you'd have to use. So writing autos in line like this in hard code is kind of the best of both worlds worlds
+7:497 分鐘 49 秒because you get to use the visual like interface of path banner and follow those paths and make those paths in a much easier way than actually measuring
+7:587 分鐘 58 秒everything out. But at the same time uh programmers get more experience with command composition which is useful in other areas as well and you can
+8:068 分鐘 6 秒implement more complex things into your autos.
+8:108 分鐘 10 秒Um, okay. So, now it's going to be the demo. I'm going to start off by just going through path planner. I did a round table, I believe, last year, too,
+8:188 分鐘 18 秒where I went through a lot of the GUI, but there has been a lot of updates, especially with the new 2025 version.
+8:258 分鐘 25 秒So, I'm just going to go through making some new paths and show like what we used more so last year and then also what we're using this year for paths.
+8:348 分鐘 34 秒So, let me stop sharing my screen. I'm going to use path planner.
+8:488 分鐘 48 秒Okay. Can we see that? Can we see path planner right now?
+8:558 分鐘 55 秒Okay. All right.
+8:598 分鐘 59 秒Okay. So, when you open up Path Planner, I made a new branch of our project and I cleared our paths and autos just so that we can start over like you would if you
+9:079 分鐘 7 秒started off with a new project. But when you open up path planner, so this is the name of our Can we see our my mouse?
+9:159 分鐘 15 秒Okay, that's good. Um, so you can see up here, this is our project name. So right now we're creating autos within our Reefcape project. So when you open up
+9:239 分鐘 23 秒Path Planner, you can see on the left you have your paths and on the right you have your autos. So again, your paths are like individual individual chunks of
+9:329 分鐘 32 秒each auto and then your autos is where you would string those paths together along with commands that you would interface in the actual GUI. So this
+9:409 分鐘 40 秒path section is what has been continuous between last year and this year. Um before we get into the paths, we can go
+9:499 分鐘 49 秒here into your project browser and your settings. And this is where this kind of config and app settings was
+9:579 分鐘 57 秒present last year, but there's a lot more details this year and you can customize your robot a lot more so that path planner follows your path to the
+10:0510 分鐘 5 秒constraints of your robot at a much more accurate degree than last year. Um, so you can see over here things like robot
+10:1210 分鐘 12 秒mass, your bumper width and height, even your individual modules. This was not present last year, but uh you can add a lot more details about what kind of
+10:2010 分鐘 20 秒modules you're using. And when path planner generates the trajectories for you, it'll be a lot more it'll have a
+10:2710 分鐘 27 秒lot more knowledge about the constraints of your robot and what it can and can't do, but it'll make those paths much more accurate. Um you have module offsets.
+10:3610 分鐘 36 秒This is also kind of a fun feature, but you can add like shapes to your robot to show where your different mechanisms are. So that when you're making a path,
+10:4410 分鐘 44 秒you make sure that each of those mechanisms is aligned accurately with the reef side. So here you can see that this is just an ovular shape right here
+10:5210 分鐘 52 秒in the front of the robot. So we said that this is our front. Um, this is just easier when you're making a path so you know which side is the front of your
+11:0011 分鐘robot, but you can add more like you could have your elevator scoring side or if you have some uh mechanism that interacts with algae.
+11:0911 分鐘 9 秒Then if you go over to your app settings, so these constraints are your global constraints. So any path and auto
+11:1611 分鐘 16 秒that you make is by default going to follow these constraints. So your max velocity, acceleration, etc. But in each path, you can also add
+11:2611 分鐘 26 秒custom constraints. So if there's a certain path segment that you want to follow slower than you follow any other path, you can also add that too. Um, but
+11:3511 分鐘 35 秒we're kind of just going over this to show how Path Planner allows you to customize a lot of things and makes it easy for you to access those
+11:4311 分鐘 43 秒customization tools. It's right here in settings and you can add all these things throughout the season and change them as you change your robot. Um yeah.
+11:5511 分鐘 55 秒Okay. Um here I'm just going to start making a new path.
+12:0012 分鐘So we can call this one maybe we're going to go from or we'll change the name in a bit. But let's just go down this right side of tools that you have
+12:0912 分鐘 9 秒on path when you're making new paths. So these way points you can see right now you have your start and end point. But you can also add more in the middle.
+12:1812 分鐘 18 秒Like if I double tap this is my end point now. And this is my middle point.
+12:2312 分鐘 23 秒So each of these points, you're able to manually change the X position and Y position. And if you think back to 2023
+12:3112 分鐘 31 秒um in the presentation earlier that I showed. So these would be the manual points that we were inputting. But the nice thing about this is if you drag this, it adjusts those points for you.
+12:4112 分鐘 41 秒So instead of measuring, you can kind of visualize where you're trying to go. So maybe we have our starting pose over here on the auto line.
+12:5012 分鐘 50 秒and adjust that for you. Changes your heading. You have access to these values if you wanted to implement them in other ways. Maybe not through the path or GUI, but you know where those points are.
+13:0313 分鐘 3 秒Okay. Um, you also have event markers.
+13:0613 分鐘 6 秒This was present last year too, but these events could mark maybe when you're running a command. So, if my command actually let's have this be down
+13:1313 分鐘 13 秒here. Start right. And then we're going to go to reef pole maybe A B CDE E
+13:2313 分鐘 23 秒align with that assuming we're scoring out of the front of our robot. So this event marker you could add one along your path. Maybe you say this is like
+13:3213 分鐘 32 秒score L score L4.
+13:3613 分鐘 36 秒Um, so this event marker, we're not using these currently in our uh in our auto classes as I showed earlier, but you are able to interact with where
+13:4513 分鐘 45 秒these event markers are along your path and use them as triggers. And you can call a command whenever you hit that event marker. Um, but we are using other
+13:5413 分鐘 54 秒ways to implement commands, but that is a feature that I've seen other teams use. There's a lot of example projects up on uh the code by 305 Ranger Robotics
+14:0414 分鐘 4 秒who made Path Planner that shows how you can use this. That's a cool feature. You also have rotation targets. We were
+14:1014 分鐘 10 秒actually experimenting with this uh at week zero yesterday. Um trying to get our robot to rotate to face the side of
+14:1814 分鐘 18 秒the reef more quickly so that we can use our vision. So, this is going to make sure that before you continue with the rest of your path, you're going to hit
+14:2614 分鐘 26 秒that target at the correct rotation and then you'll continue following your path.
+14:3114 分鐘 31 秒Um, this is a new feature, point towards zones. Uh, you can add where you're trying to point to. Um, we move this over to maybe a reef side.
+14:4514 分鐘 45 秒[Music]
+14:4814 分鐘 48 秒Okay, we're going to pretend that's right on the reef side. But basically, this is going to So, you can see here, you highlight which chunk of the path that you want to be facing that point.
+14:5714 分鐘 57 秒Um, and this is helpful for maybe if you have, like I was talking about earlier with an alignment command. So, this would be pointing basically directly at
+15:0515 分鐘 5 秒the tag. So, if you want your robot to have a greater chance or more time to see that equal tag in alignment, you can
+15:1315 分鐘 13 秒implement that as well. Um, and all of these are kind of just examples of how useful the Pathfinder GUI interface is.
+15:2215 分鐘 22 秒Uh, it's a lot easier to understand what's all this code would be doing rather than writing it yourself. And
+15:2915 分鐘 29 秒it's easy to drag and drop and visualize how things are going to happen in real life. It's easier to look at.
+15:3715 分鐘 37 秒You also have ideal starting states, end states. So maybe your last path, you're not stopping. like if you had a strafe
+15:4415 分鐘 44 秒by auto, maybe you're driving past the reef and scoring L1, but you're able to customize these paths so much and add so
+15:5115 分鐘 51 秒much detail while at the same time being easy to understand for anybody who's looking at the GUI.
+15:5815 分鐘 58 秒Um, this is what I was talking about with the global constraints. So, these are going to be the same as I showed earlier in settings, but you can also
+16:0516 分鐘 5 秒just do unlimited. So, you can see here our time actually went down because I said unlimited. So it's not constraining our speeds and go as fast as possible.
+16:1416 分鐘 14 秒Um but again another feature to customize how your paths are actually running.
+16:1916 分鐘 19 秒Um yeah, those are the most important chunks of the pathfinder GUI. Uh but we
+16:2816 分鐘 28 秒can fix this up and then you can change your names. Something that we also uh do in my crawler is we have a consistent uh
+16:3716 分鐘 37 秒naming strategy. So for this here, we're calling it either start left and start right. So this is our start path. So we'd want to call it start right. Uh
+16:4616 分鐘 46 秒we're going to E that exists. We're going to call it start right E2.
+16:5516 分鐘 55 秒Okay.
+16:5716 分鐘 57 秒Um, I'm going to make one more path so that when we create an auto here to demonstrate something, it'll make more sense that we're linking two different
+17:0517 分鐘 5 秒paths and call E2 and then right load for our right coral station. Oh, another feature that I didn't talk about
+17:1317 分鐘 13 秒actually that we do use, you have the ability to link way points. So, this for example, this start point that I'm at
+17:2217 分鐘 22 秒right here. Uh when you're setting up your robot on the field, you want it to be easier for your drive team or anyone who's putting the robot down on the
+17:2917 分鐘 29 秒field to understand where they're supposed to put the robot. That's a lot easier if you have a consistent start point from left and right. So if you
+17:3717 分鐘 37 秒want to keep that consistent between your autos, you create a linked waypoint and we can call this we have a lot of those already. We can say start, right?
+17:4817 分鐘 48 秒Um, and what this does is in any other auto that you create, if we have another auto where we're starting right, except maybe for that auto, we're going to the
+17:5617 分鐘 56 秒side of the reef. If we use this link waypoint button and we search up the name of our waypoint, start right, it
+18:0518 分鐘 5 秒will move that point immediately to the correct rotation and orientation of that value or that position that you saved earlier. So, this keeps it consistent
+18:1318 分鐘 13 秒between all your autos and makes it a lot easier to keep track of all your points that you're going.
+18:1918 分鐘 19 秒Um, and then we can also do that here for our size. We just call it E.
+18:2718 分鐘 27 秒So, when we're making our next path that's going from this point E to load at the right coral station, we're going to want to use this end point E as our
+18:3618 分鐘 36 秒next start point. So again, I'm going to make a new path just to demonstrate for autos. So here we search up E.
+18:4618 分鐘 46 秒And you can see it moved the start point over there to the right orientation and rotation value. So you know that this is
+18:5318 分鐘 53 秒not going to cause your robot to jump or anything between those points.
+18:5918 分鐘 59 秒Um you can use drag this guy over here. Assume you're loading out of the back of your robot like we are. and line it up with your coral station.
+19:1619 分鐘 16 秒Okay. And then we can also add this over here. I wonder if we already have one. Right load.
+19:2419 分鐘 24 秒Call it right load.
+19:2719 分鐘 27 秒Okay. So, that's how we've been creating paths throughout last season and this season. There is a lot more features you
+19:3519 分鐘 35 秒can interact with that maybe we don't utilize to their full ability, but that's how we've been making paths.
+19:4219 分鐘 42 秒Okay, just to demonstrate and to make a point about why we're doing autos the way that we're doing autos this year, I'm going to add those two paths here.
+19:5219 分鐘 52 秒Let's see. We have our Got to go back.
+19:5519 分鐘 55 秒Start right E2. So, this is how we did it last year. You would add your paths here. start right E2 and then add
+20:0320 分鐘 3 秒another path add another path then we have our E2 right load
+20:1120 分鐘 11 秒so you see here how autos were be able we're we are able to string together the two paths that we just made and at the
+20:1920 分鐘 19 秒same time there's also a feature to add named commands so these are what you're implementing in your code to perform some task
+20:2720 分鐘 27 秒um so maybe if we have a score lore command here. But the problem is that for scoring you are not able to
+20:3620 分鐘 36 秒implement any parameters. You're not able to implement or input any values here from the GUI. You just have the
+20:4320 分鐘 43 秒drop down. So I would need a new command for score L3 or score L2. And you can't really see what these commands are doing or make any last minute changes to these as you're creating the auto in the GUI.
+20:5520 分鐘 55 秒it constrains your flexibility and limits the kind of things that you can do with your auto. Um, but at the same time, it is really easy to add these
+21:0421 分鐘 4 秒different commands. Uh, you can also do a weight and then the command composition features like sequential and parallel that will uh run commands at the same time or run them in order.
+21:1621 分鐘 16 秒You're also able to do that here. So I can add following our path here and then maybe I have a command that I'm doing at
+21:2421 分鐘 24 秒the same time. So this GUI interface is very flexible and allows you to do a lot of the same things that we're doing this
+21:3221 分鐘 32 秒year. But I believe that this year our uh new strategy provides us a lot more flexibility and complexity within our autos.
+21:4121 分鐘 41 秒Um I'm going to pause here for questions just because I've went through the GUI.
+21:4521 分鐘 45 秒So um if anybody has any questions regarding how we use this or how you can implement this in your own code
+21:5721 分鐘 57 秒there's also a lot more feature that I maybe haven't talked about. You can visualize a lot more things here.
+22:1022 分鐘 10 秒Okay. If no one has any questions about that, then I'm going to start demonstrating through our code the strategy that we're using this year.
+22:1722 分鐘 17 秒Hey, FM. I just have a question. Sure.
+22:1922 分鐘 19 秒Uh, can you drill into this like drill into this thing like uh like you might open up in a um like an iPhone or something?
+22:3022 分鐘 30 秒Sorry, what do you mean drill into this?
+22:3122 分鐘 31 秒I mean, make it make it make it so you can see the detail. What's exactly happening near the reef there, for example?
+22:3822 分鐘 38 秒Oh, like zoom like kind of zoom. Yeah. Uh, yeah.
+22:4622 分鐘 46 秒Gotcha. Thanks.
+22:4822 分鐘 48 秒Yeah, the GUI has a lot of different features. You can zoom in. You can also uh kind of see the other side of the field. Generally, they recommend like
+22:5622 分鐘 56 秒here if you swap, generally they recommend creating your autos on the blue side because the reflection tool um that's just how the reflection tool
+23:0523 分鐘 5 秒works. It'll reflect your autos from blue to red, but you can also see the whole field and zoom in.
+23:1223 分鐘 12 秒Thanks. Any other questions?
+23:2123 分鐘 21 秒Okay. Um, feel free to pause me any time, but I'm going to switch to the actual code.
+23:3323 分鐘 33 秒Okay. Can we see that? Can we see my screen still? Okay, let me make this easier to look at.
+23:4623 分鐘 46 秒Okay. Uh, this is actually something that I was talking about with team. Oh, sorry. Scottia, can you increase the
+23:5423 分鐘 54 秒font size at all? It might I'm on a pretty big monitor, but not everybody is. Let me close this.
+24:0224 分鐘 2 秒How's that? is better now. Oh, that's that's great.
+24:0724 分鐘 7 秒Oh, the last one was great.
+24:0824 分鐘 8 秒Yeah, I think that'll be easy to watch on just about any screen. Okay.
+24:1424 分鐘 14 秒Um, so right now I'm in our drivetrain subsystem. And for Path Planner to work either with the method that we used last
+24:2224 分鐘 22 秒year with the paths and autos directly through the GUI or how we're doing it this year to follow the paths, you need to configure your autobuilder.
+24:3124 分鐘 31 秒uh you need it basically you need it for a path player to understand how it's supposed to apply the trajectories that you've created. So you saw in 2023 how
+24:3924 分鐘 39 秒we had the manual auto configurations and we passed in our drivetrain and everything. So basically you're using
+24:4624 分鐘 46 秒this for the GUI so it knows how to apply those custom trajectory that it's making for you. Um so I was what I was
+24:5424 分鐘 54 秒saying earlier is I was talking about this with team 7038 pizza pies. uh this autobuilder.configure configure. There's a lot of things that you need to pass
+25:0325 分鐘 3 秒in, but it also allows you to customize the way that Path Planner is actually using your robot to drive those trajectories that you're looking at in the GU in the GUI. Sorry.
+25:1525 分鐘 15 秒Um, so you got to pass in a lot of things. For example, it needs to know where your pose is. It needs to be able to know how to reset your pose so that
+25:2325 分鐘 23 秒your odometry is accurate as you're driving your robot and when as your auto's running on your robot and when
+25:2925 分鐘 29 秒auto ends. Uh this is also this is the method that we're using to drive a robot this year. It's a lot more complicated
+25:3725 分鐘 37 秒than it looks last year, but this would basically be your drive method. You're also able to customize your P constants for translation and rotation.
+25:4725 分鐘 47 秒um this config feature. Earlier when in path planner when we went to settings and we looked at all the different
+25:5425 分鐘 54 秒things you can customize for your robot width, your module length, your uh all the different configs that you had on
+26:0226 分鐘 2 秒your robot up here. You can see that we're getting those configs from the GUI settings. So right now as we're using
+26:0926 分鐘 9 秒path planner uh all those configurations that you set up in the GUI are what are what is applied here when you're
+26:1826 分鐘 18 秒creating your uh method for which path liner uses to drive your autos. But at the same time if you wanted to manually
+26:2626 分鐘 26 秒write those configs out perhaps in your constants class you could do that too but it's a bit easier to just input them within the GUI. So that's what this is
+26:3526 分鐘 35 秒um this uh autobuilder.configure configure. If you are using path planner at all, you will need it. Um, there's a lot of examples of how to implement it
+26:4326 分鐘 43 秒for different types of drivetrains up on the source code for 315 Ranger Robotics.
+26:5026 分鐘 50 秒So, if you need help with that, they have a lot of different types of examples. Um, but I just want to show how path planner is actually driving
+26:5726 分鐘 57 秒your robot. Uh, this is your where a path planner figures out whether or not it needs to flip your robot from blue to red. So, just to touch back on what I
+27:0627 分鐘 6 秒was saying earlier about making all your autos on the blue side and that path winner will recognize if you are on the blue or red alliance and flip those paths accurately to red.
+27:1727 分鐘 17 秒Um, and while Okay, while we're in our code, uh, please tell me if I skip over something that has a particular name
+27:2427 分鐘 24 秒that our team uses that is maybe a custom name for some class that not all other teams use that's not just like a
+27:3127 分鐘 31 秒WPI lib custom class if I forget to explain what that is. So, please stop me and ask.
+27:3927 分鐘 39 秒Okay. So, now we're going to go to autobase.
+27:4427 分鐘 44 秒Uh, if you look over here on the folders, when you look at our auto folder over here, there's two sections.
+27:5127 分鐘 51 秒We have our common and our modes. Our modes are basically what the autos are, what autos are running. But our common includes all the features that uh every
+28:0028 分鐘single auto path will need to implement or use. and Autobase is one of them.
+28:0528 分鐘 5 秒Autobase is basically a a blueprint for all the autos that we create. We store we store here the commands that autos
+28:1328 分鐘 13 秒need to run. Um all the different features that each auto would need to implement or have access to like resetting our pose. Um and because each
+28:2328 分鐘 23 秒auto will extend autobase, that's how it'll have access to all these different methods and it can implement all its different commands.
+28:3228 分鐘 32 秒Um, okay. We're going to start off with just the constructor. And each of the autos that we create, we're going to need to use this constructor because
+28:4128 分鐘 41 秒this is an abstract abstract class. It basically just acts as a blueprint. So every auto that you make, you're going
+28:4828 分鐘 48 秒to need to pass in the start pose of your path. I'll show how to do that later, but essentially what this segment of code is doing is it's checking if
+28:5628 分鐘 56 秒that start pose is even present. Um, if it's not, it'll create a new empty pose 2D.
+29:0329 分鐘 3 秒This flipping util this came uh how do I say this? Uh, the thing about
+29:1029 分鐘 10 秒path is when you're using the paths in line the way that we are this year, it will flip all the paths to the other side of the field, but sometimes the
+29:1929 分鐘 19 秒start pose gets a little messed up because of how it initially resets your odometry. Um, so we had a problem with that uh while testing before week zero.
+29:2829 分鐘 28 秒Didn't seem to be flipping our field pose, our start pose to the other side of the field. So the robot was driving in the wrong direction to reach that
+29:3629 分鐘 36 秒start pose. Um, but this flipping util is a path planner class. So uh I believe that this is also present on the
+29:4529 分鐘 45 秒examples up on Ranger Robotics. Um there's a lot of different background plots that you can go through, but this is the method that we are using to make
+29:5229 分鐘 52 秒sure that our start pose starts on the right side of the field. Uh depending on which alliance we're on, uh this set
+30:0030 分鐘start pose here. You can just see where this is setting resetting our odometry here.
+30:0730 分鐘 7 秒So our drivetrain resetting our pose to the start pose that we pass in this init method. So because this is an
+30:1530 分鐘 15 秒abstract class, any class that extends autobase, so a class that extends autobase would be an auto, for example,
+30:2230 分鐘 22 秒the one that we're about to make would need to implement this init method. And this init auto is going to start doing as soon as the autonomous period starts.
+30:3230 分鐘 32 秒So it would include the paths that you're going to follow, the commands that you're going to follow in the right order. So we'll go over that as we make a new auto.
+30:4030 分鐘 40 秒Um so for example here uh this is another feature that uh we implemented that kind of shows why it's
+30:4930 分鐘 49 秒useful to use the path of GUI at the same time as implementing it in actual code. We have a wait command feature or
+30:5730 分鐘 57 秒no a delay selected time feature where you're able to make sure that if when you're consulting your alliance partners and it seems that when you run your
+31:0531 分鐘 5 秒autos you may uh kind of cross paths at some point and you want to avoid that by perhaps pausing your auto for a bit.
+31:1331 分鐘 13 秒We're able to input uh the amount of time that we want to wait before a path runs on dashboard. So this we'll talk
+31:2031 分鐘 20 秒about autofactor later but this get saved weight seconds it's getting the value that you put on dashboard. So maybe you're inputting 3 seconds. So
+31:2931 分鐘 29 秒this will get that value that double value 3.0 and it'll create a new weight command. So once you start your auto it's just going to do nothing for
+31:3831 分鐘 38 秒however many seconds that you input. So this is more of a strategy thing that we're able to implement. And yes, you
+31:4531 分鐘 45 秒can use a weight command in just your auto in general in the GUI as we saw earlier. But again, you're not able to
+31:5231 分鐘 52 秒get any parameters, especially not from dashboard. You're not able to change that between every auto and customize that without redeploying your code to
+32:0132 分鐘 1 秒your robot before every match. And maybe you're at the driver station already and you're talking with your alliance
+32:0932 分鐘 9 秒partners and you just realize that you need to change that. So instead of not running your auto at all, you're able to change that on dashboard and update that
+32:1632 分鐘 16 秒and then you'll able to pause your auto for the needed amount of time. So that's just example of another feature that we're able to implement now that we're using this strategy for autos.
+32:2732 分鐘 27 秒Okay, this follow path command is arguably the most important method in this whole strategy. uh instead of
+32:3532 分鐘 35 秒straight following through all our path planner autos through the GUI and following each of your paths and your commands, this is how you're able to
+32:4332 分鐘 43 秒write your autos in line. So this will perform the same task that uh path planner will already do to follow your
+32:4932 分鐘 49 秒path using all those custom configs and your drive methods as we saw earlier in the auto builder when they configured
+32:5632 分鐘 56 秒it. But it's going to take your path planner path, create a trajectory, and this follow path method is again going to use all those configs to actually
+33:0633 分鐘 6 秒follow that path, make sure your robot follows it accurately.
+33:1233 分鐘 12 秒Okay, so over here I kind of made a bit of a framework to create some example commands that maybe we would be able to
+33:1933 分鐘 19 秒use in our autos in line. And here we can also start talking about some command composition including parallel
+33:2633 分鐘 26 秒commands and sequential commands. So um one of our commands that we're going to need is holy moly human player intake.
+33:3433 分鐘 34 秒So maybe we've just run a follow path command and this command this path that we input here would be running from a
+33:4233 分鐘 42 秒reef side to the station to get a new coral piece to score. So we want to be able to use our intake mechanism and grab that for sorry keyboard.
+33:5533 分鐘 55 秒So any of the commands that or we are going to or the methods that actually return commands that we're going to create in autobase need to be protected.
+34:0334 分鐘 3 秒Uh this just means that any of the classes that implement autobase which again is going to be all the autos are able to use that but no other classes
+34:1234 分鐘 12 秒are. So we're going to call it protected and it needs to return a command because Autobase extends sequential command group which is basically how you
+34:2134 分鐘 21 秒interact with the commanduler to add different commands that you need to do in a certain order that you create.
+34:3034 分鐘 30 秒So when we add it to our auto class and it's going to make a new command and call it healing player intake.
+34:3834 分鐘 38 秒Um, so something that we would want to think about is uh for our intake command, there's a certain time where we
+34:4534 分鐘 45 秒would want to stop it and there's also a certain time where we would want to cut it off whether or not we have a coral because your auto time is very limited.
+34:5434 分鐘 54 秒15 seconds is not a lot. So you want to be able to uh implement maybe a check to
+35:0135 分鐘 1 秒see if you have a coral. So we can start we can create a new parallel command.
+35:1435 分鐘 14 秒I'm assuming we have a lot of programmers on this call uh that maybe had experience with parallel command groups and sequential command groups.
+35:2135 分鐘 21 秒But a parallel command group will run these different commands or actions at the same time. So they'll happen sim simultaneously.
+35:2935 分鐘 29 秒Um, and there's different types of parallel command groups, but if you say just plain parallel command group, it's going to run until all of the commands
+35:3735 分鐘 37 秒that you've listed are done. They believe that they have finished. They're removed from the commanduler. So, you need to make sure that all the commands
+35:4535 分鐘 45 秒that you add under here will actually finish so that it doesn't go on forever.
+35:5035 分鐘 50 秒You also have you have parallel race groups which will
+35:5835 分鐘 58 秒end as soon as any of the commands that you've listed over here have finished.
+36:0136 分鐘 1 秒So for this one, you just need to make sure that at least one of the actions that you're taking within here, one of the commands will finish so that it cuts off the rest of the commands.
+36:1236 分鐘 12 秒You also have you also have deadline groups. So maybe you want to cut off your command as soon
+36:2136 分鐘 21 秒as just one specific command is done. So maybe we want to be uh like for example, if you had an alignment command, you'd
+36:2936 分鐘 29 秒perhaps want to cut off your alignment command as soon as your follow path is done. Uh well, regardless of whether or not the second command thinks that it's
+36:3736 分鐘 37 秒completed, you want to stop as soon as the first one is done. So you can implement that as well. Um, for this one I think we can do just a parallel command group.
+36:5136 分鐘 51 秒Give me a second.
+36:5936 分鐘 59 秒Actually changed my mind. I have a better example for this parallel command group. But for this one, we're going to make a new instant command.
+37:1137 分鐘 11 秒Um, an instant command is one that ends immediately. It doesn't check if it's there's no is finished method. Um,
+37:1837 分鐘 18 秒basically it's going to be if you're changing one thing in your code quickly and maybe some other subsystem will implement that. Like for example, in
+37:2637 分鐘 26 秒this instant command, we're going to run. We're going to go to the hand command factory. That's what we have.
+37:3237 分鐘 32 秒Our hand is basically uh what is actually grabbing the coral for us.
+37:3637 分鐘 36 秒That's what our class is called. So, we have this uh kind of just looks like a hand. That's why we called it a hand, but it's on a pivot and it has wheels at
+37:4537 分鐘 45 秒the end. It'll intake the coral. So, we're going to start the motor for our hand. Just do motor in.
+37:5437 分鐘 54 秒Oh, wait.
+37:5937 分鐘 59 秒Oh, okay. This is actually already a command.
+38:0438 分鐘 4 秒[Music]
+38:0838 分鐘 8 秒What did I do? I might have the wrong kind of guy. Give me a second.
+38:1738 分鐘 17 秒Okay, there we go. So, now let's try this.
+38:2438 分鐘 24 秒[Music]
+38:2938 分鐘 29 秒No, you need to put either a subsystem here or you can I think you can do motoring.execute execute.
+38:3838 分鐘 38 秒But normally you would have a command run a subsystem, not run another command, right? Yeah.
+38:5138 分鐘 51 秒I just don't think we have the method for our motor in otherwise than in our hand command factory or other than an
+38:5838 分鐘 58 秒instant command. We can go back to our You don't need to make it an instant command. You just do the hand command factory.
+39:0639 分鐘 6 秒Yeah.
+39:1539 分鐘 15 秒Okay. Um actually make this
+39:3639 分鐘 36 秒Okay, we're going to add more to this command group. Um, but basically this command hand command factory is just running our motor in. Um, so that we can
+39:4539 分鐘 45 秒intake the coral. Uh, but perhaps what I was saying earlier is you can also add different checks for when you want to end the command. So maybe we're running this command until we have a coral.
+39:5639 分鐘 56 秒Method that we have is getting if we have a coral. So something you can use is until
+40:0440 分鐘 4 秒you're going to provide a boolean supplier that's going to check whatever value you're inputting here and it'll cut off the command as soon as that's
+40:1140 分鐘 11 秒true. So for example, okay, here we can actually use the subsystem.
+40:2440 分鐘 24 秒Okay, so let's say you have your subsystem for interacting with the coral and you have a method that checks if that subsystem actually has coral. We've
+40:3340 分鐘 33 秒changed how we do this now, but just for example, um so you'd basically be running your motor in as soon until your
+40:4140 分鐘 41 秒hand believes that it has a coral regardless of how you're checking that.
+40:4540 分鐘 45 秒Um and that'll cut off your command when you want it to. But at the same time, something that you'd want to think about is uh maybe that check isn't as accurate
+40:5440 分鐘 54 秒as you believe it is or it takes too long to believe that it has a coral. So you might want to check off uh stop this
+41:0141 分鐘 1 秒command sooner than that or within a certain time frame. So you can also use with deadline.
+41:0941 分鐘 9 秒um you can see here, but basically what this is doing is as soon as whatever command you have in here is done, it'll cut off the command that it's attached
+41:1741 分鐘 17 秒to. So similar to the parallel dead deadline command group that I showed earlier. So maybe our command is a wait command.
+41:2841 分鐘 28 秒So this will make sure that we don't do anything within this deadline. We're just going to stop and wait and count the time. So perhaps we're putting in 1.5 seconds.
+41:4341 分鐘 43 秒So now what we've done is we have a method to run our intake until either we have a coral or it's already been 1.5
+41:5241 分鐘 52 秒seconds and we just need to move on and continue with the rest rest of our paths.
+41:5941 分鐘 59 秒Um we have our safe reef alignment command. Uh, that was an example that I was going to create, but let's start with um a more important method for this game, actually scoring our coral.
+42:1242 分鐘 12 秒And then we'll come back to this if we still have time. But again, you want to make a new protected method so that each of your autos can implement this method.
+42:2142 分鐘 21 秒And then you want to return a command.
+42:2342 分鐘 23 秒And we can call this one. We're going to go to two position um and score your auto
+42:3342 分鐘 33 秒Uh, okay. This is going to be um specific to our team, but the way that we're controlling our elevator and our different mechanisms like the elevator
+42:4142 分鐘 41 秒and the actual arm and the hand is we're using this class called target actions. I'm just going to call this position.
+42:5042 分鐘 50 秒Um, this target action uh includes information about the orientation of all our different mechanisms depending on what action we're trying to take. like
+42:5842 分鐘 58 秒for example scoring L1 or scoring an algae or scoring L4 and it'll uh set up the rest of our subsystems the rest of
+43:0743 分鐘 7 秒our mechanisms so that they're able to complete that task. So okay let me just show for example what some of those are.
+43:1543 分鐘 15 秒Uh we have like L1 L1 high L2 L3. So these are basically making sure that all our mechanisms are in the correct position to score.
+43:2743 分鐘 27 秒This one we can make a new sequential command group.
+43:3243 分鐘 32 秒You could also break this up if you wanted to have just a tip position to maybe get your elevator and your score in the right spot and then a score
+43:4043 分鐘 40 秒method to actually run your outtake or however you're scoring your coral. But we're just going to do this together to show some different methods.
+43:5043 分鐘 50 秒Um, okay. So, maybe the first thing that we want to do is make sure that our elevator and our uh our elevators in the
+43:5843 分鐘 58 秒right position. So, for this one, I'm going to do actually an instant command because we need to interact with a subsystem and not another command. Um,
+44:0744 分鐘 7 秒if you're passing in for an instant command, you have to pass in a runnable command, I believe it's called. And because subsystems don't do that, you just use um this thing called a lambda.
+44:2044 分鐘 20 秒And then you're going to put in whatever action you're taking through your subsystem, it'll make it basically a nominal command. Um, this is another
+44:2944 分鐘 29 秒team specific thing. We have a superructure subsystem that kind of interacts with this target action.
+44:3544 分鐘 35 秒Basically, this is just going to make sure that our elevator and our coral arm knows that they need to go to a certain position.
+44:4644 分鐘 46 秒Is it set for an action?
+44:5544 分鐘 55 秒Okay. um this is taking in the target action or position that we're trying to go to. So like earlier we said this can
+45:0245 分鐘 2 秒maybe be scoring L4. So maybe this auto scoring L4. So, it's going to make sure that all those different elements and mechanisms are going to be ready to score on L4.
+45:1445 分鐘 14 秒[Music]
+45:2245 分鐘 22 秒Just using the right value.
+45:4045 分鐘 40 秒Do we know why this isn't working? Because I don't.
+45:4645 分鐘 46 秒Maybe I need to do what?
+46:0246 分鐘 2 秒Sorry. Wait a second. I just not Oh, okay. That's the exact same thing.
+46:1046 分鐘 10 秒Sometimes you just have to write it again. Um uh something else that we can also think about is if we're going up to our
+46:1846 分鐘 18 秒position to score, maybe we want to stop our intake motor. Something that we changed in some of our autos is that when we're running back from the station
+46:2646 分鐘 26 秒to a reef side, we were continuing to run our intake so that we made sure that if the human player passed down the
+46:3346 分鐘 33 秒coral and the robot wasn't able to fully intake that coral, it would continue intaking on the path back so that it would um make sure that that coral is
+46:4246 分鐘 42 秒properly adjusted to score. So perhaps we want to stop doing that once we get to the coral station or reef.
+46:5146 分鐘 51 秒So again, you're going to use a lambda because you need to pass in a runnable command, but sub the method is not a command. It's just a singular action.
+47:0247 分鐘 2 秒Stop. Going to do the same thing again.
+47:1147 分鐘 11 秒We're just going to keep that. We're going to come back to that. Um and in this to position and score method that
+47:1747 分鐘 17 秒we created uh we also had a wait until I believe it was commands.
+47:2847 分鐘 28 秒All right. So looking back to our uh until here we passed in some boolean supplier value that would either return
+47:3847 分鐘 38 秒true or false and if it returned true we would cut off this command. So similarly here we're passing in a boolean supplier
+47:4547 分鐘 45 秒but this wait until command essentially does absolutely nothing. It's just like a wait command but it's creating a pause
+47:5247 分鐘 52 秒in your code until some condition is true. So whatever you're checking here will be what this uh wait until is
+48:0148 分鐘 1 秒continuously updating or continuously checking to see if it should move on to the next thing in your sequential command group. So, this is basically
+48:0948 分鐘 9 秒letting us pause until something is true. Uh, for example, here something that we want to check before we score is if we're actually at the right position.
+48:1948 分鐘 19 秒Um, I think I'm just going to try to do maybe the coral arm. So, we'll see if our arm is actually at the right spot to
+48:2648 分鐘 26 秒score on whatever level we've uh whatever level we're trying to score. I think for us, you go through the subsystem.
+48:4348 分鐘 43 秒And again, this needs to be a supplier, but this is just one method that returns one value. So you use
+48:5248 分鐘 52 秒a lambda. Nope. Is that desired position? There we go.
+49:0049 分鐘One more. What?
+49:1249 分鐘 12 秒That's Oh, okay. There we go. Um, so you probably want to check the elevator,
+49:1949 分鐘 19 秒too, but just for the sake of time, I'm just going to check if the arm is in the right position. Uh, so basically here, again, your wait until is going to pause
+49:2749 分鐘 27 秒until whatever value you pass in is true. So, so far we've said that our elevator and our arm subsystem need to be in the correct position to score.
+49:3549 分鐘 35 秒Then we've stopped the the actual hand motor so we're ready in a correct configuration to score. And then now
+49:4349 分鐘 43 秒we're just going to stop and wait until we know that we're at that correct position.
+49:4949 分鐘 49 秒Once we are there, um, another thing you can do instead of continuing to add to a sequential command group with this comma and then adding a new command, you can
+49:5849 分鐘 58 秒also do a dot and then it basically does the same thing, but it's something else that you can use, especially when you're trying to use maybe just one line of
+50:0650 分鐘 6 秒code. Um, and then, uh, we started doing this yesterday, but maybe when you're up
+50:1450 分鐘 14 秒at the reef and you're trying to score your coral, once you stop intaking, perhaps the coral is at a different angle based on your mechanism. So, maybe we'd want to intake for a few seconds.
+50:2550 分鐘 25 秒Can go to our, let me get it right this time, command factory.
+50:3250 分鐘 32 秒Let's see. We got our motor in. So maybe you're running your motor in, but at the same time, you don't want that to go forever. So maybe you're going to go back and you do with timeout again.
+50:4350 分鐘 43 秒Uh let's say you're doing this for maybe just half a second. You're going to intake for half a second, but then you also want to make sure you stop your intake before you start out.
+50:5350 分鐘 53 秒So you're going to do kind of the same. Uh do we have to stop over here?
+51:0551 分鐘 5 秒Nope, we don't. So, I'm going to go back through the subsystem, but we're going to need to use a lambda because again, you're
+51:1351 分鐘 13 秒going through a subsystem. That's just one method instead of a command.
+51:2251 分鐘 22 秒There we go. Stop motor. So, now you're stopping your motor.
+51:2851 分鐘 28 秒Okay. And then last thing we'd want to do is obviously score our coral because now we're at the correct position. We know that because we've waited until we're at the correct position.
+51:4251 分鐘 42 秒Can add another command to our list. We can go to the command factory. This is
+51:5051 分鐘 50 秒our method for scoring out running our uh coral mechanism outwards to score.
+51:5651 分鐘 56 秒And again, you'd still want to put a timeout in this, too, because something that you have to think about continuously throughout auto is how long
+52:0252 分鐘 2 秒each action is taking. So, timeout. And then, let's say we're scoring for again half a second. For us,
+52:1052 分鐘 10 秒that would usually make sure we score our coral.
+52:1652 分鐘 16 秒Okay. Um, this uh command is essentially using our Let's just go to reef alignment. This
+52:2452 分鐘 24 秒command is essentially using our vision to line up with one side of the route.
+52:2852 分鐘 28 秒So, uh you see the follow path command up here, but instead it would use whatever type of vision command that you
+52:3652 分鐘 36 秒have within your subsystem or maybe an alignment command and it would be able to get you up to that side of the reef
+52:4452 分鐘 44 秒rather than using your follow path. But I think I'm going to skip that for this presentation so that we can get to the other more important things. Um,
+52:5352 分鐘 53 秒but again, that's another example of all the different things that you can implement the way that we're doing autos right now. Uh, using both a GUI for the
+53:0153 分鐘 1 秒different points and the trajectory generation, but then just writing code ourselves for the different commands that we want to create to also get more
+53:0953 分鐘 9 秒experience with uh like command composition. Okay.
+53:1953 分鐘 19 秒Oh, actually another very important part of your autobase is to store your paths here. Um, so this is going to be useful
+53:2653 分鐘 26 秒for easy access like is written here. So when you're creating your actual auto files, you are able to implement these paths rather than rewriting them every
+53:3553 分鐘 35 秒single time. So for example, um maybe we'll go to make a new path player.
+53:4753 分鐘 47 秒path and call it uh what was it was start right and we're going to go to E.
+53:5653 分鐘 56 秒So you're able to grab this pathfinder path directly from the GUI. So this method that we made up here.
+54:0454 分鐘 4 秒So up here is essentially the same thing that we're going to do down here. But the point of this method is to have a check to make sure that path actually
+54:1154 分鐘 11 秒exists. Um it'll report an error. Um, but essentially you just have to make sure that the name of your path in the
+54:1954 分鐘 19 秒GUI and the name of the path that you're writing here when you're doing your from path file is the exact same so that it
+54:2654 分鐘 26 秒can grab the JSON file that path planner generates uh and know what it's pointing to. So you can do that same thing here too. We're going to use the method that we have up here.
+54:3854 分鐘 38 秒Hello. Okay. And then um in path I believe we call the SR2. So we just have to match that up.
+54:4754 分鐘 47 秒Um I have a question. Um have you had issues with uh path planners uh gooey not saving paths between computers?
+55:0055 分鐘Um yeah actually uh we have that happened at week zero too. Um I at home the night
+55:0755 分鐘 7 秒before I had written a few more paths to test in the morning. But then when we moved over to our new our driver station laptop, it didn't carry over those paths
+55:1555 分鐘 15 秒from the commit, but they were still saved in uh like in in GitHub desktop.
+55:2155 分鐘 21 秒The JSON file was still visible. Um so I don't I don't really know why that happens. If anybody has something to say
+55:2955 分鐘 29 秒about that, but that's happened to us, too.
+55:3155 分鐘 31 秒Okay. Yeah, that that was confusing me when one of our coders was like moving from one computer to the other and I'm
+55:3955 分鐘 39 秒like that is just not how Git has worked like the last decade or more. Right.
+55:4455 分鐘 44 秒Like so it was really confusing me until I actually saw it and it actually happened. So,
+55:5055 分鐘 50 秒right. Yeah. Uh I'm I'm going to be honest. I don't know what the fix for that is. Uh that's probably happened before, but yesterday was the first time that I really noticed it personally.
+56:0356 分鐘 3 秒It's good know that it's not just us and that we're doing something, you know, wrong. So, it's good to know that, you
+56:1056 分鐘 10 秒know, we're not the only ones that are meeting that fate.
+56:1556 分鐘 15 秒I remember encountering this last year when we were doing everything in Path Planner where we would make a change, run the auto, it did the exact same
+56:2356 分鐘 23 秒thing it did last time. we go in and open and close or switch tabs or something like that in Pathfinder and then run the auto again and then it
+56:3056 分鐘 30 秒would actually update correctly. So I don't know what's going on there with Pathfinder in terms of how it's deciding I have a change or a file to update or
+56:3956 分鐘 39 秒to write to the disk. Um but I don't think this is a new issue although we never figured out root cause problem last year either.
+56:5056 分鐘 50 秒Oh dear.
+56:5356 分鐘 53 秒Yeah. Um, I agree. It's a strange problem that happens between different laptops, but I hope that other people aren't.
+57:0357 分鐘 3 秒Our team's encountered it, too. We've realized that like we'll pull in the change and then you have to like shut down the app and then reopen it again
+57:1157 分鐘 11 秒and that'll work for us. I don't know if that you've tried that, but normally it's just restarting the app and it'll work. So,
+57:2057 分鐘 20 秒we'll we'll give that a try next time just uh to see and and we'll let you guys know if it's consistent.
+57:3257 分鐘 32 秒Okay. Uh now that we've built our autobase which is basically our framework for all our new auto classes that we're going to create with methods
+57:4057 分鐘 40 秒for intaking and going to a position and scoring and our obviously our follow path
+57:4757 分鐘 47 秒command we can go make an actual auto class. So I'm going to put it in mode.
+57:5257 分鐘 52 秒So like I said for our file system our common is the classes that each auto would interact with or are um simultaneous through all the other classes.
+58:0158 分鐘 1 秒But for modes is our actual autos.
+58:0758 分鐘 7 秒Um our naming system for our actual auto classes is we go auto and then um you're
+58:1358 分鐘 13 秒going to say which letter poll reef pole that you're scoring on and then the number of what level. So for this one
+58:2058 分鐘 20 秒maybe we're doing E4.
+58:2458 分鐘 24 秒Um and we can make a new path later but let's just start with auto E4.
+58:3158 分鐘 31 秒So obviously your class needs to extend autobase extends autobase
+58:3958 分鐘 39 秒um so that you can implement all those different methods that we created earlier. Um and then when you're making your constructor
+58:5258 分鐘 52 秒if we go back to this constructor you need to give it a start pose for your path so that it can adjust your odometry based on which side you're on.
+59:0159 分鐘 1 秒So the method that well the method that we've been using to do that right now is we just directly say our start path
+59:0859 分鐘 8 秒right here. So you can do uh
+59:1759 分鐘 17 秒just call this one start path. And now that we have our paths class, we actually don't need to remember whatever we called it in the GUI because we can do paths dot this guy.
+59:2959 分鐘 29 秒Don't have this.
+59:3259 分鐘 32 秒Okay. Um and then whenever you're extending a class and you have your constructor of your child class, you can call
+59:4059 分鐘 40 秒the constructor of whatever class you're extending and path in pass in your start pose. So for example for this we do
+59:4859 分鐘 48 秒start path and then pathfinder has a lot of helpful methods including getting
+59:5659 分鐘 56 秒including getting your start post. Um we're going to do polomic because swerve why is this guy?
+1:00:061 小時 6 秒Okay. Um okay. So you do need to have it be a static final path up here. the rest of
+1:00:141 小時 14 秒them throughout your init method. Let's get that in here actually.
+1:00:211 小時 21 秒So, um going back to autobase because this is an abstract class works as a framework. You have your init method.
+1:00:281 小時 28 秒Every single auto class needs to define what that does for that specific class.
+1:00:351 小時 35 秒Oopsie. Okay.
+1:00:441 小時 44 秒uh this init method is going to contain all the different paths that you're going to follow and the commands that you're going to take for this particular
+1:00:521 小時 52 秒auto. So you have access to all these methods within autobase, but you're going to implement them obviously in different ways within each auto class.
+1:01:001 小時 1 分鐘Um something that we start our autos with is this delay selected time. So like I said, it's able to get a value from dashboard and uh use that number to
+1:01:091 小時 1 分鐘 9 秒wait for a certain amount of time that you'd like before autos start. So you do add commands and this is because if we
+1:01:181 小時 1 分鐘 18 秒go back to autobase, autobase extends sequential command group. It is a sequential command but represented as a class basically. And this is going to
+1:01:281 小時 1 分鐘 28 秒add a command to that list of sequential commands that you're going to run. So we're going to do delay
+1:01:351 小時 1 分鐘 35 秒selected and then if we go back you can see this is from autobase and this returns a
+1:01:421 小時 1 分鐘 42 秒command. So we don't need to do um make a new command in line here.
+1:01:481 小時 1 分鐘 48 秒So obviously when you start you're going to want to start by following your start path. So, we're going to add another command
+1:01:581 小時 1 分鐘 58 秒and you're going to do follow path command.
+1:02:041 小時 2 分鐘 4 秒And we're going to start off obviously with our start path. Hello.
+1:02:101 小時 2 分鐘 10 秒Okay. So, as we have it right now, this auto is going to wait whatever amount of time you've input on dashboard and then it's just going to follow this path all
+1:02:191 小時 2 分鐘 19 秒the way up to our reef side. And then once you're at your reap side, you want to score. And we've done we made this command earlier to position and score.
+1:02:301 小時 2 分鐘 30 秒So this is helpful because now over here in your actual auto class, you have a lot less to look at. You can do at hello
+1:02:371 小時 2 分鐘 37 秒add commands to pose to position and score. And then uh like I said for us we
+1:02:441 小時 2 分鐘 44 秒use this class called target action that basically describes where all our mechanisms need to be at for us to perform that task. Oh and we want to
+1:02:541 小時 2 分鐘 54 秒score L4 get all seven points. So this is going to run all the way to our reef side and then score there where we're at.
+1:03:051 小時 3 分鐘 5 秒Um we also made another path that's going to run all the way to the station.
+1:03:101 小時 3 分鐘 10 秒So let's add that actually so that we can use our human player intake path. Oopsie.
+1:03:191 小時 3 分鐘 19 秒So we can call this one E and then we're going to the right coral station. So we'll say right load. This is called.
+1:03:291 小時 3 分鐘 29 秒So again, you want to double check that these are actually the name that is in the GUI because otherwise it'll be mad because it won't be able to get the
+1:03:381 小時 3 分鐘 38 秒information from path planner about this path because it doesn't exist. Go back up here.
+1:03:481 小時 3 分鐘 48 秒Now that you've scored, we go back down to follow your path.
+1:03:561 小時 3 分鐘 56 秒Go back to So this is what I was saying earlier, but this start path is already here for us because we had to use it in the constructor to reset our odometry.
+1:04:041 小時 4 分鐘 4 秒But you can also just access any path that you have by calling the class that's in autobase guy
+1:04:131 小時 4 分鐘 13 秒and then the name of um the path that you're trying to follow. So E to write load. And then we can do our
+1:04:221 小時 4 分鐘 22 秒human player intake. And again, this guy, we set it up so that it returns a command, returns a sequential command
+1:04:291 小時 4 分鐘 29 秒actually. So we can add that right in here because our add commands is just another command that we're adding to the list of this sequential command.
+1:04:401 小時 4 分鐘 40 秒Um I'll pause here for any questions if somebody has something to suggest for this
+1:04:481 小時 4 分鐘 48 秒or anything that you want to talk about uh regarding the class what you can add here why you have to do something a
+1:04:551 小時 4 分鐘 55 秒certain way if only can and I I I hope you know what I mean when
+1:05:031 小時 5 分鐘 3 秒I ask this can you share why this is easier to test than building your entire auto in Path Planner.
+1:05:131 小時 5 分鐘 13 秒So, for example, maybe I'll just say it.
+1:05:161 小時 5 分鐘 16 秒Um, if you're if you're saying if you're so if you're a person like me and you're standing behind your programmers and saying, "Let's just make sure that we
+1:05:231 小時 5 分鐘 23 秒can drive up to reef to begin with. Just do that part. Now, drive up to the reef.
+1:05:281 小時 5 分鐘 28 秒Now, raise the elevator and put the arm to the right correct position and just stop right there." If you're doing that in Path Planner, you basically have to
+1:05:361 小時 5 分鐘 36 秒tear apart the auto that you built and delete out, hit the little trash can icon and delete out all the secondary steps to do just that drive to the first
+1:05:451 小時 5 分鐘 45 秒path. And then you have to start rebuilding your auto to say, "Okay, now raise my elevator to L4 and get my arm
+1:05:521 小時 5 分鐘 52 秒in the position to shoot the coral out." And so that kind of stinks because you have your programmers build all these fancy autos, but they've they've not run
+1:06:001 小時 6 分鐘them yet. And now you sort of have to delete all the parts and then add them back in one at a time where what do we do a fomia here when we just want to run the first path.
+1:06:111 小時 6 分鐘 11 秒Yeah. So we actually did this a few days ago when we were testing. But all you just have to comment out whatever commands that you don't want to run during your first trial run. So if I do
+1:06:201 小時 6 分鐘 20 秒this then the only things that we're going to do when we run this auto is we're just going to follow this path. So now you can test each individual
+1:06:271 小時 6 分鐘 27 秒segment. Um, something that one of our members uh actually asked earlier in the season when I was talking with her about
+1:06:341 小時 6 分鐘 34 秒how we do autos this year is um she was saying that the pathfinder GUI is actually easier to look at than just the
+1:06:411 小時 6 分鐘 41 秒code and she was wondering how this makes it easier to understand or look through. But I think uh part of the
+1:06:491 小時 6 分鐘 49 秒answer to that is this autobase. So when we're making our auto, we're not looking at all this timing and the
+1:06:581 小時 6 分鐘 58 秒strategizing that's needed to make these commands that you need to figure out the timing for and retest how accurate they
+1:07:051 小時 7 分鐘 5 秒are. So this is all this is stored between the name human player intake.
+1:07:101 小時 7 分鐘 10 秒All this can be stored within R2 position and score. you're essentially doing the same thing that you would do in the GUI of doing things behind the
+1:07:171 小時 7 分鐘 17 秒scenes and then presenting uh a more visually appealing front when you're testing your autos. So, it still gives
+1:07:251 小時 7 分鐘 25 秒you the ability to interact with all these different uh functionalities that are just provided through WPIB
+1:07:321 小時 7 分鐘 32 秒while still having something easy to look at. But then at the same time, you're also using Path Planner for paths, which is much easier than
+1:07:401 小時 7 分鐘 40 秒measuring out those different points. So again, I feel like the strategy is kind of the best of all worlds.
+1:07:511 小時 7 分鐘 51 秒Okay, we bring this back. Um I think the last thing that I was going to talk
+1:07:581 小時 7 分鐘 58 秒about is our auto factory. So in the presentation at the on the last bullet point of our presentation I said how we
+1:08:061 小時 8 分鐘 6 秒are um how we're able to change our autos on dashboard without redeploying every single time. So actually the first
+1:08:151 小時 8 分鐘 15 秒spot I'm going to go in this common folder of all the classes that are you know we've used throughout each auto or in general for autonomous you have your
+1:08:241 小時 8 分鐘 24 秒autobase and then you have your auto factory. I'm going to start off down here. Actually, kind of it's bigger.
+1:08:331 小時 8 分鐘 33 秒There we go. So, this enum for auto is going to store all your auto classes that you've just created. Um, so
+1:08:421 小時 8 分鐘 42 秒all this here, this is your technically constructor for whatever enum value that you're creating. And you're going to link the class that you just made. So,
+1:08:521 小時 8 分鐘 52 秒um, this does look kind of complicated, but all you're doing is you're listing the auto that you've just created. So
+1:08:591 小時 8 分鐘 59 秒maybe let's name this one the same thing. You could do auto e for load because now we've loaded. And
+1:09:071 小時 9 分鐘 7 秒then you're going to link whatever class you just made. Again, this is a sequential command group. So you're listing all the different actions that your auto is going to take. So you want
+1:09:161 小時 9 分鐘 16 秒access to that information for and then you just need to get the class because that's what we're passing in here.
+1:09:251 小時 9 分鐘 25 秒Um, so this enume is storing all the autos that you've created each of the classes. If you made another auto, you'd
+1:09:341 小時 9 分鐘 34 秒link it here. So now we're going to take a little pause from autoactory and we're going to go to dashboard.
+1:09:401 小時 9 分鐘 40 秒Where are you? Here.
+1:09:441 小時 9 分鐘 44 秒All right. Our dashboard class is where we're pushing all the different values that uh we want to interact with on shuffleboard which is what we use as our
+1:09:521 小時 9 分鐘 52 秒display for all the different network tables values. You also have I think this year news clips uh just smart dashboard in general.
+1:10:011 小時 10 分鐘 1 秒There's a lot of different things but it's useful to display data. We're going to go here.
+1:10:081 小時 10 分鐘 8 秒So this is your auto chooser. I believe this is from Littleton Littleton Robotics. Um, basically this is just managing the choosers that you're
+1:10:171 小時 10 分鐘 17 秒sending to smart dashboard. So this chooser is going to have different auto values and then it's going to be called auto mode. So then let's go down to how
+1:10:251 小時 10 分鐘 25 秒we actually use this when you make a new dashboard class. So you can see a lot of different teams have different implementations of
+1:10:331 小時 10 分鐘 33 秒dashboard choosing different values and all the different things that they want to be able to interact with maybe at the driver station. So, you're going to add
+1:10:421 小時 10 分鐘 42 秒a default option, which is just uh saying what you're going to do when you have no auto chosen or if you forgot to pick something. Obviously, you just you
+1:10:511 小時 10 分鐘 51 秒wouldn't want to move or you wouldn't want to do anything if you haven't chosen one. So, you see how this no auto class is not linking to any class. It won't perform any tasks. Or maybe you
+1:11:001 小時 11 分鐘have a different default um auto. Maybe you have just an auto that drives forward. Oopsie.
+1:11:071 小時 11 分鐘 7 秒Back to dashboard.
+1:11:111 小時 11 分鐘 11 秒So then you're also going to go through each of your auto values. So that enum that we looked at earlier in autoactory
+1:11:191 小時 11 分鐘 19 秒that has your auto values. This is going to go through and push all of those to the same chooser on dashboard. So now
+1:11:261 小時 11 分鐘 26 秒you have all these options. The name is going to show up uh the same way that you put the name in this enume. So it would show up as no auto. Then you have auto e4 load.
+1:11:381 小時 11 分鐘 38 秒And then on dashboard, I don't have that on this laptop right now, but it'll just basically show up as a dropown and you'll be able to choose as you set up
+1:11:471 小時 11 分鐘 47 秒your laptop and the driver station whichever auto that you want to run.
+1:11:531 小時 11 分鐘 53 秒And then finally in your dashboard class, you have this method that gets the auto. So you grab this auto and this
+1:12:001 小時 12 分鐘is important that you realize that this is just getting the auto that you've chosen on dashboard. So it's going to return. So this autoclass again is this
+1:12:081 小時 12 分鐘 8 秒enu over here. It's going to return whatever you've chosen on the dashboard.
+1:12:121 小時 12 分鐘 12 秒Whichever option, go back to autoactory. Oops.
+1:12:221 小時 12 分鐘 22 秒Okay. So um when you're deploying through path planner, this was more true last year, but when you're deploying your paths, sometimes your old autos
+1:12:301 小時 12 分鐘 30 秒don't get cleared. So instead of running the auto that you've changed at that moment, it'll run the last auto. So you need to recheck. So that's why we used
+1:12:391 小時 12 分鐘 39 秒that last year. But then um this year, well also, okay, it rechecks if you're just pushing path planner autos to your
+1:12:481 小時 12 分鐘 48 秒robot, like for example, driving them directly through the GUI. But at the same time, if you go down to robot container where you're getting
+1:12:571 小時 12 分鐘 57 秒your autonomous command, right now we're able to get this value from autoactory, but we'll talk about that later. But let's say you're doing
+1:13:061 小時 13 分鐘 6 秒um you can return your a path planner auto and just the name of your auto here. But the thing is, if you're doing
+1:13:141 小時 13 分鐘 14 秒this and you're running autos directly through the GUI, every single time that you want to change your auto, you're going to need to change this line of code and redeploy. you're going to have
+1:13:211 小時 13 分鐘 21 秒to add a new name here and you can't just do what we were doing right now with just choosing an auto name off dashboard and running that particular auto.
+1:13:311 小時 13 分鐘 31 秒So that's what we use autoactory for.
+1:13:351 小時 13 分鐘 35 秒Um, so the two important methods here that we're going to talk about is checking if
+1:13:431 小時 13 分鐘 43 秒we need a recompile. if we need to make sure that the auto that we've chosen on dashboard is actually the auto that is
+1:13:501 小時 13 分鐘 50 秒compiled and ready to run once we start the autonomous period. So this current auto is updated uh it's the current auto
+1:14:001 小時 14 分鐘is storing what you're going to run once you start autonomous. So that's I think that's the easiest way to think about it. And then your auto supplier again if
+1:14:081 小時 14 分鐘 8 秒we go back to dashboard this is just getting whatever auto you've chosen from dashboard.
+1:14:141 小時 14 分鐘 14 秒So this is what you've picked maybe at your driver station, but this is what is actually going to happen once you start your auto. We're checking if these
+1:14:221 小時 14 分鐘 22 秒things are not the same, then you need to recompile your auto and make sure that what you're going to run when autonomous starts is the same as what you've chosen on dashboard.
+1:14:311 小時 14 分鐘 31 秒Um, we also have this extra segment.
+1:14:331 小時 14 分鐘 33 秒This is just checking your weight seconds to make sure that the wait seconds that you've chosen on dashboard again is the same as the wait seconds
+1:14:401 小時 14 分鐘 40 秒that you're about to run. So this is just checking to make sure that when you start auto, what you expect is going to happen is what's
+1:14:471 小時 14 分鐘 47 秒going to happen. Um, and this is actually we'll go back to where this is implemented, but just remember that your
+1:14:551 小時 14 分鐘 55 秒recompile needed is um checking to make sure if you need to again recompile to make sure that what's expected to happen during time is what's going to happen.
+1:15:051 小時 15 分鐘 5 秒you recompile uh the updating weight seconds and update auto essentially does the same thing, but I'm going to talk more about auto because that's more
+1:15:131 小時 15 分鐘 13 秒consistent throughout other teams. Um so this is just your value on dashboard. I believe this shows up as green or red to
+1:15:211 小時 15 分鐘 21 秒show if we need to change our auto value. So again, we're going to set our current auto to whatever we have selected on the supplier
+1:15:301 小時 15 分鐘 30 秒on dashboard. I mean, if we haven't chosen anything, if we haven't chosen any value and the dashboard chooser is
+1:15:381 小時 15 分鐘 38 秒just empty, then we're going to call it no auto. Just going to use no auto. Um, and your compiled auto is what's
+1:15:451 小時 15 分鐘 45 秒actually going to run. So, either you've gotten a no auto or you picked a specific auto from dashboard. So, you're going to get what that auto is and
+1:15:531 小時 15 分鐘 53 秒you're going to set your compiled auto again, what's going to run to the auto that you've chosen. If this is still
+1:16:001 小時 16 分鐘null, um I don't think we're really going to talk about this, but this is basically just your value that is pushed to dashboard to show what your auto is
+1:16:081 小時 16 分鐘 8 秒going to do. Just a string. So you're just going to say that you haven't chosen an auto. When the autonomous period starts, you're not going to run anything. But you don't need that. It's
+1:16:171 小時 16 分鐘 17 秒just going to do nothing if you have no compiled auto. And if your compiled auto does exist, which means the auto that
+1:16:231 小時 16 分鐘 23 秒you've chosen on dashboard exists and it's a full class like we've created earlier with all your commands that you're going to run.
+1:16:321 小時 16 分鐘 32 秒It'll start that class call init.
+1:16:361 小時 16 分鐘 36 秒And again, this is the class that's in autobase that is implemented and does something different in each of the autos that you create. So for example in this
+1:16:451 小時 16 分鐘 45 秒auto our init method um follows the command or the autos the auto that we want to run once this class is called.
+1:17:001 小時 17 分鐘So now your auto that you've chosen on dashboard autos supplier.get is the same as the compiled auto that you're going to run
+1:17:081 小時 17 分鐘 8 秒uh once autonomous period starts. So now we're going to show where the commands are actually run. If you go to
+1:17:181 小時 17 分鐘 18 秒I believe robot. Yep. Okay. So in your robot Java, you have your disabled periodic. So this method is always running throughout the time that you're
+1:17:271 小時 17 分鐘 27 秒disabled. So this includes when your robot is set up on the field before starting a match during autonomous. And you're going to use robot container to
+1:17:361 小時 17 分鐘 36 秒pre-ompile and auto. So this is the method. We're actually just going to go ahead.
+1:17:421 小時 17 分鐘 42 秒So we just went over what recompile needed does, but it makes sure that your selected auto is the same as the auto that's going to run. And this will return true if those are not the same
+1:17:511 小時 17 分鐘 51 秒and we need to recompile. If they aren't the same, then again, we're going to run a recompile to keep that consistent. So because of this um when you press the
+1:18:001 小時 18 分鐘enabled or not when you press during a match you're not going to press enabling but um when your autonomous period
+1:18:071 小時 18 分鐘 7 秒starts you're going to run whatever auto that you've chosen on dashboard rather than having to redeploy through this get autonomous command because this is just going to get your compiled auto.
+1:18:191 小時 18 分鐘 19 秒And remember up here in our recompile method that is called if we have changed the auto value that's chosen on dashboard then we're going to set this compile auto to the correct value.
+1:18:341 小時 18 分鐘 34 秒[Music]
+1:18:361 小時 18 分鐘 36 秒Yeah you may not even know this because we've been doing this auto chooser now for several years but do you know why we do
+1:18:441 小時 18 分鐘 44 秒this during disabled and not just on auto init?
+1:18:481 小時 18 分鐘 48 秒So it does it before you start your auto. It's already prepared in the background before you set up.
+1:18:541 小時 18 分鐘 54 秒That's the biggest thing. Autoprepared in the background. So that init that you run is going to hit the file system and load a file and parse through that JSON file for every path that we're doing.
+1:19:061 小時 19 分鐘 6 秒And that's not fast. Um the first year and I it might have been 2018 when we had our path stored in files. We would
+1:19:141 小時 19 分鐘 14 秒load, we would basically build the auto on auto init based on what was in the drop-own list on smart dashboard and our
+1:19:211 小時 19 分鐘 21 秒autos were autos were taking a full second second and a half before the robot would start moving. And what we
+1:19:291 小時 19 分鐘 29 秒figured out was it's all that time to load all that file the file off the disc and to parse to the JSON and and put together what you were going to do. And
+1:19:371 小時 19 分鐘 37 秒so now and night color has not used this for many years which is why a fomia wasn't familiar with this. We have this
+1:19:451 小時 19 分鐘 45 秒process where we're constantly checking have I built have I already loaded an instance of the class for the auto that
+1:19:531 小時 19 分鐘 53 秒we want and if you change that drop down you have to identify that there was a change and then reload the instance for
+1:20:021 小時 20 分鐘 2 秒the other class the new class that you've selected. So that's an important tip I think for anyone out here who might be looking at this at this and saying this is a lot of wasted stuff.
+1:20:111 小時 20 分鐘 11 秒Why are you doing this and disabled every 10 milliseconds? Why not just do this and auto init? It's because you're hitting the file system to load those
+1:20:181 小時 20 分鐘 18 秒paths. So it's a it's a a good idea to already have your instance of your auto
+1:20:261 小時 20 分鐘 26 秒ready to go as soon as um autoet run is is starts running.
+1:20:331 小時 20 分鐘 33 秒Right. Yeah. it's ready to go and then at the same time it's much easier to change rather than deploying. Yeah.
+1:20:391 小時 20 分鐘 39 秒Sorry I didn't say that explicitly. Um like you said all the time that I've been on the team we've always done that in the background. I haven't experienced
+1:20:461 小時 20 分鐘 46 秒like the time it takes um if you don't do that in the background at the beginning in auto to read through those files. But you're right that is another big reason that you'd want to use this.
+1:20:551 小時 20 分鐘 55 秒Um I opened this up while you were talking but just as an example for the JSON file that it has to read through and grab all the values from to generate
+1:21:021 小時 21 分鐘 2 秒the trajectory. This is the path that we just made. Um, you can see how it's storing all the information like the way
+1:21:091 小時 21 分鐘 9 秒points, uh, any constraint zones that you've added, your end state. So, you're right, that does take a lot of time to go through.
+1:21:171 小時 21 分鐘 17 秒And in 2018, we didn't have computers that had SSDs in them, so hards were a lot slower. So, maybe this wouldn't take
+1:21:261 小時 21 分鐘 26 秒a second to do. Um, still a good practice.
+1:21:331 小時 21 分鐘 33 秒Um, okay. That was a long period of talking. If anyone will pause now for any questions about um anything that
+1:21:401 小時 21 分鐘 40 秒I've talked throughout the presentation or particularly this part about recompiling our autos um doing that in the background so that we save time and
+1:21:491 小時 21 分鐘 49 秒are able to change them really quickly at the driver station or about again anything before like the
+1:21:591 小時 21 分鐘 59 秒GUI or um our experiences with it.
+1:22:051 小時 22 分鐘 5 秒Fomia, let's say that I'm a rookie team and all I want to do is just move off the line. Can you give us a sample code for what it would take to drive off the line?
+1:22:141 小時 22 分鐘 14 秒Oh, yeah. That was something I was going to talk about. Um, so for us, we just called that our dead reckoning auto. Um,
+1:22:221 小時 22 分鐘 22 秒but essentially the drive command that you're using to drive your auto like during teleop, you would want to let me
+1:22:301 小時 22 分鐘 30 秒make an example of this off here. So maybe pathfinder isn't working or you basically just want to run your
+1:22:371 小時 22 分鐘 37 秒drivetrain forward for a set amount of time. You would get, let me figure out what ours is called.
+1:22:461 小時 22 分鐘 46 秒Okay, so the command that we're using to drive is our default drive command. This is a little bit hard to demonstrate because everybody's going to have
+1:22:541 小時 22 分鐘 54 秒different names, uh, different parameters for things, different implementations. But what you'd want to do in your get autonomous command method
+1:23:011 小時 23 分鐘 1 秒is you want to return that uh command that you're using to drive. But you're going to supply you're going to so these suppliers would be what you're using
+1:23:101 小時 23 分鐘 10 秒with your joysticks. So they're values that you're getting from your joystick for X Y and rotation. But obviously in autonomous you just want to pass in a
+1:23:191 小時 23 分鐘 19 秒singular value. So we can do because it's a supplier you're going to do lambda. um x value just want to go forward.
+1:23:331 小時 23 分鐘 33 秒Let me just fill this out first and I'll talk about it.
+1:23:471 小時 23 分鐘 47 秒Oh, duh.
+1:23:501 小時 23 分鐘 50 秒Okay. So essentially rather than reading joystick input, it's just going to read manual input of some value. So this might be a bit fast if you're using
+1:23:591 小時 23 分鐘 59 秒scaling relative to what joystick value you're getting. But I'll try to say this as generally as possible for different teams. You're going to use the command
+1:24:071 小時 24 分鐘 7 秒that you're using to drive during teley op. But instead of reading joystick inputs for this x, y, and rotation,
+1:24:151 小時 24 分鐘 15 秒you're just going to pass in manual values. So, I wouldn't want to move um left or right or probably rotate. If you're using a dead reckoning auto, then
+1:24:231 小時 24 分鐘 23 秒you probably just want to drive off the line for that auto ranking point. So, you're going to pass in whatever value you need for driving forward for a set
+1:24:311 小時 24 分鐘 31 秒speed. Um, but you probably don't want to be doing this for the entire autonomous period if you're just trying to get off the line. So, this is going
+1:24:381 小時 24 分鐘 38 秒to require some testing to see what speeds um work the best. But then you can also do
+1:24:451 小時 24 分鐘 45 秒a timeout so that you stop after a certain amount of time. Again, this is going to require some testing to get the timing right, but maybe it's two
+1:24:531 小時 24 分鐘 53 秒seconds. And you're going to run this command to drive forward for two seconds. So, this is pretty pick and easy to change. Um, but you would have
+1:25:021 小時 25 分鐘 2 秒to redeploy this because you're just going to change it as an emergency.
+1:25:071 小時 25 分鐘 7 秒Would it be worth the uh adding that in to your your choosable dropdown
+1:25:151 小時 25 分鐘 15 秒um just as a like at the end or something so that it's already in there you don't have to worry about like changing it on the fly,
+1:25:241 小時 25 分鐘 24 秒right? Yeah. So, uh maybe if it's just your path planner implementation, uh you that isn't working, you could add but
+1:25:331 小時 25 分鐘 33 秒then if you made a new auto class, you would need to pass in some start pose.
+1:25:371 小時 25 分鐘 37 秒but it wouldn't really matter. You could just pass in an arbitrary start pose and then that's a good point. Then you could
+1:25:431 小時 25 分鐘 43 秒go to your auto factory and maybe add like a dead reckoning or
+1:25:501 小時 25 分鐘 50 秒just like a straight auto. Um, what would you call this? Safety straight auto.
+1:26:001 小時 26 分鐘Let me call this backup.
+1:26:041 小時 26 分鐘 4 秒So then you'd add whatever class would have that command linked into it rather than changing it and having to redeploy in your robot container. That's a good point.
+1:26:161 小時 26 分鐘 16 秒And if you're a team with a kitbot, you could also go to your very simple autonomous that just drives forward. You
+1:26:231 小時 26 分鐘 23 秒could drive forward for 13 seconds at a very slow rate. Maybe like 5% or 10%, whatever it takes just to make your wheels move so you can get across that.
+1:26:321 小時 26 分鐘 32 秒I don't even know what it is. six feet, 8 feet, and then you do maybe a 12 or a 13 second timeout, which leaves you two
+1:26:401 小時 26 分鐘 40 秒to three seconds left. And then just run your whatever that thing is called at the end that just spits out the coral
+1:26:471 小時 26 分鐘 47 秒into L1. And so even if you're a rookie team with a kitbot or any team with a kitbot, you can have an auto that not
+1:26:541 小時 26 分鐘 54 秒only leaves the line but scores because you in order to get that ranking point, don't you also have to score at least one coral for the alliance?
+1:27:031 小時 27 分鐘 3 秒So, you could make your robot drive and even if it reaches the um reef in, let's say, 8 seconds, if you're driving at
+1:27:111 小時 27 分鐘 11 秒such a low speed, you're you're you're not going to burn up your motors and you're also probably not going to burn a hole in the carpet because you're running at only five or 10% power. Um,
+1:27:211 小時 27 分鐘 21 秒just drive up to that reef, just kind of keep pushing into that reef at really low power, and then after 12 seconds, start running your motors to just kick
+1:27:281 小時 27 分鐘 28 秒that coral out into L1. So very simple stuff to do because you you have you have something attached to your button,
+1:27:361 小時 27 分鐘 36 秒right? You push a button and that intake runs. Whatever that is is that's probably a command unless you're doing a pure looping or iterative or whatever
+1:27:451 小時 27 分鐘 45 秒that's called now um whatever it used to be called. the old way of building robot code where you don't use command-based.
+1:27:511 小時 27 分鐘 51 秒You still have something attached um to that button that will run that um outtake motors and you could just string
+1:27:591 小時 27 分鐘 59 秒that together right here with this default drive command with and then a and then isn't that right ifia isn't an
+1:28:061 小時 28 分鐘 6 秒and then um that you would do after your timeout in order to run the outtake,
+1:28:151 小時 28 分鐘 15 秒right? Yeah, you wouldn't even have to just drive forward. That's a good point.
+1:28:181 小時 28 分鐘 18 秒You could do a lot more. Um, like what you said, scoring, just dumping in L1 for the ranking point and then also adding to your alliance's total
+1:28:261 小時 28 分鐘 26 秒autonomous score. You could start in the middle. Um, yeah, I think for us actually if we had a dead reckoning auto, it would be starting in the
+1:28:331 小時 28 分鐘 33 秒middle, running this, and then running our scoring to L1.
+1:28:411 小時 28 分鐘 41 秒Yeah.
+1:28:421 小時 28 分鐘 42 秒Yep. So, even for new teams, don't be afraid of autos. Um, this is a good start that Aphomia has
+1:28:501 小時 28 分鐘 50 秒put together here and and you can you can basically fake joystick input in order to make your robot drive forward at a low rate. Right now she's driving
+1:28:591 小時 28 分鐘 59 秒forward at 30% power. Even that's probably faster than you need to go. Um, just drive straight forward and you'll
+1:29:071 小時 29 分鐘 7 秒eventually run into the reef. Maybe you'll stall your motors, maybe the wheels will slip on the carpet, but at a low power that won't be much of a
+1:29:141 小時 29 分鐘 14 秒problem. Um, and then just before you run out of time, before your 15 seconds are up, then you can start the the output motor.
+1:29:271 小時 29 分鐘 27 秒I have two questions, I think. Um, I see that you have like little gray out text to
+1:29:351 小時 29 分鐘 35 秒your code. I assume that's a VS Code extension, and I'm kind of curious what it's called.
+1:29:411 小時 29 分鐘 41 秒Yeah, it is. Um, I kind of forgot the name because I've had it for so long, but I'll look back. Actually, Caleb's probably on the call. He has the name memorized probably.
+1:29:511 小時 29 分鐘 51 秒Yeah, it's Git Lens.
+1:29:521 小時 29 分鐘 52 秒Get lens, I think. There we go. Okay, I remembered it. Um, but yeah, it is helpful. See, but maybe you should describe what Git
+1:30:001 小時 30 分鐘lens does because you didn't say what it does.
+1:30:031 小時 30 分鐘 3 秒Oh, sorry. Um, well, you can kind of see over here when it pops up, but when you go over a line of code, one of the features is it shows when the commit was
+1:30:111 小時 30 分鐘 11 秒made for whatever time that line of code was added or uh edited, and you can see the commit message, too. I don't really know if there's other key features.
+1:30:211 小時 30 分鐘 21 秒That's the main one that I've been looking at or using.
+1:30:241 小時 30 分鐘 24 秒I think you can actually also go straight to the commit and GitHub, too, if I remember right. Um, I can't remember to right click.
+1:30:331 小時 30 分鐘 33 秒Yeah, connect to GitHub and then I think there's a link to it that you can go straight into to see history and blame and all that other fun stuff.
+1:30:421 小時 30 分鐘 42 秒Yeah, you can see the the ID there on the left that CA95. That's the commit ID. So that makes sense.
+1:30:501 小時 30 分鐘 50 秒You said it's get lens.
+1:30:541 小時 30 分鐘 54 秒Oh, Caleb just posted and for path planner, we used it last
+1:31:021 小時 31 分鐘 2 秒year and had a pretty good time with it just because we implemented it just before we went to Houston. Um, but this
+1:31:101 小時 31 分鐘 10 秒year when we tried it, um, we had a really hard time because it kept like jittering. And then we tried um updating
+1:31:171 小時 31 分鐘 17 秒our PIDs and stuff and then it like got better but then like we passed the number by just a little bit and then it
+1:31:241 小時 31 分鐘 24 秒got worse somehow. We're wondering if um did you guys either have that problem or did you guys just not use Path Planner
+1:31:321 小時 31 分鐘 32 秒directly this year and that didn't cause the problem?
+1:31:361 小時 31 分鐘 36 秒Um, well, we're still using the path following and the trajectories generated by Pathfinder this year, just not the autos. Um, we haven't really experienced
+1:31:451 小時 31 分鐘 45 秒that this year, but I have talked a lot to team 7038 pizza pies. Um, I think their programming captain, Ria, is on this call right now, but they've been
+1:31:541 小時 31 分鐘 54 秒working a lot with Path Planner and getting their like P values and their constraints to work for how their autos are running. Um, she could probably talk
+1:32:031 小時 32 分鐘 3 秒more about that than me actually. Is she on the call still?
+1:32:111 小時 32 分鐘 11 秒probably not. Um, but that's just to say that other teams have also been experiencing that. The first thing I was
+1:32:171 小時 32 分鐘 17 秒going to say is experimenting with P values, but if you've tested with that,
+1:32:241 小時 32 分鐘 24 秒um I wouldn't know what else um you would test. Think I mean we moved. What does it look like?
+1:32:321 小時 32 分鐘 32 秒We moved back to we were using personal splines and stuff that were made by our seniors a couple years ago. So we moved back to that. So we're actually getting
+1:32:401 小時 32 分鐘 40 秒kind of far with that. But I was just wondering if you guys were having that issue with Path Planner, too.
+1:32:451 小時 32 分鐘 45 秒Oh, okay. That's cool. So, kind of like like 2023 I was talking about earlier, the trajectories and everything.
+1:32:521 小時 32 分鐘 52 秒All right. Well, uh, yeah, we haven't personally had a lot of problems with that, but I know
+1:33:011 小時 33 分鐘 1 秒that other teams have, so you're not alone. I know I can't speak to those problems and their solutions as much, but there's definitely other teams that are experiencing the same thing. But,
+1:33:101 小時 33 分鐘 10 秒I'm glad you guys found a solution through um, your custom code, custom sort code.
+1:33:251 小時 33 分鐘 25 秒Does anyone else have any questions or stories to share about their auto experiences
+1:33:321 小時 33 分鐘 32 秒or teams that are new to Pathfinder this year?
+1:33:391 小時 33 分鐘 39 秒Having observed our team do autos for a very long time now, what I like about this system, and I'm sure we'll probably
+1:33:471 小時 33 分鐘 47 秒adapt the system next year, and we'll find new and better ways to do autos because we're constantly trying to do those types of um improvements. is that
+1:33:581 小時 33 分鐘 58 秒last year when we went to pure path planner, I was frustrated watching students try to test our autos because we were constantly tearing apart the
+1:34:061 小時 34 分鐘 6 秒autos and then needing to remember how to rebuild them because we wanted to do the first path now. Now now pick up now
+1:34:141 小時 34 分鐘 14 秒do the next path now shoot. Um and those are that was it was frustrating to test because you it was difficult to test a
+1:34:211 小時 34 分鐘 21 秒piece at a time. Um this year we have um Aphomia and Caleb have built a system
+1:34:291 小時 34 分鐘 29 秒where we drive um to the reef, but as soon as the robot's able to see the tag on the reef, vision takes over and it
+1:34:381 小時 34 分鐘 38 秒ignores the rest of the path. And we were having problems getting lined up and I said, "Just look, just go in and
+1:34:451 小時 34 分鐘 45 秒comment out the vision part and then see where it goes. If it does the same thing, then we know the camera is not even able to pick up the tag. That would
+1:34:541 小時 34 分鐘 54 秒have been a really difficult thing to do with purely path planner because you can't just pull out a piece of an auto and let the other stuff run. So, I like
+1:35:031 小時 35 分鐘 3 秒that we're back in code now because I feel like it gives us more control to diagnose problems. Um, it gives us more
+1:35:101 小時 35 分鐘 10 秒control to break down the issues and um insert a little bit more kind of debugging concepts into what we're
+1:35:181 小時 35 分鐘 18 秒doing. Even just adding an instant command that just dumps out um system.out and gives you an idea of did I even get to this spot in the auto or
+1:35:261 小時 35 分鐘 26 秒did it get completely skipped because the deadline fired before my thing was supposed to run. Um those just those are
+1:35:351 小時 35 分鐘 35 秒things that a lot of those things you can do in Path Planner. It just seems a lot easier when you can just type it in and throw in the code and then comment it out. Um because you don't need it right now, but you might need it again.
+1:35:461 小時 35 分鐘 46 秒where a path planner it's either in or it's out and if it's out then you got to rebuild it or recreate it or reinsert it
+1:35:531 小時 35 分鐘 53 秒later. So that's what I like the most about this system. Um it is more complicated. Uh with more control comes
+1:36:011 小時 36 分鐘 1 秒more complexity. Um but I think the control is worth it.
+1:36:051 小時 36 分鐘 5 秒I I have the same feeling with Blockley and helping in the fall, you know, where you have to like move the little blocks
+1:36:141 小時 36 分鐘 14 秒in and it takes like 20 minutes just to make a basic, you know, if statement, but then in code you can do that in like
+1:36:231 小時 36 分鐘 23 秒three lines, right? Right. And there's no good way to like remove a section of Blockley without like pulling a whole
+1:36:311 小時 36 分鐘 31 秒section out and then slowly putting it back.
+1:36:361 小時 36 分鐘 36 秒I I will admit that almost all this code that Aomia showed tonight is the first time I've seen it because I've been spending most of my season on the build
+1:36:451 小時 36 分鐘 45 秒team this year. Um, I think having looked at what they've put into the autobase class, um, I feel like by
+1:36:541 小時 36 分鐘 54 秒coding the autos, it also is encouraging the students to think more about reusability where previously last year,
+1:37:021 小時 37 分鐘 2 秒we may have strung the exact same three commands together over and over and over again in every auto that we did. And now
+1:37:091 小時 37 分鐘 9 秒they're thinking about that, saying, "Look, I don't want to type this same thing over and over." and they're putting things into autobase, which is a great skill for a programmer to have.
+1:37:191 小時 37 分鐘 19 秒Um, Aphomia alluded to it earlier of this just makes you a better programmer, but she really didn't say why. I think
+1:37:271 小時 37 分鐘 27 秒the idea of of realizing that, oh, this is pretty common. We could just throw this into the base class and then any all the autos could use it. Um, I think
+1:37:361 小時 37 分鐘 36 秒that's putting a very fine point on the fact of this is how it makes you a better programmer.
+1:37:421 小時 37 分鐘 42 秒Yeah. Um, and then at the same time having easy implementation, but then also the parameters is actually a really
+1:37:501 小時 37 分鐘 50 秒big thing because like last year for this two position and score, you would essentially have to make like five of these just to do the same thing with
+1:37:581 小時 37 分鐘 58 秒different positions. And then in path player, you would have to add a new command that would run whatever this is linked to and named commands. And then
+1:38:061 小時 38 分鐘 6 秒now you have a really long file with all these different commands with every single possible way that you could implement them. But it's much easier at
+1:38:151 小時 38 分鐘 15 秒the same time to maybe in your auto to figure out what this is doing. Just go into autobase and you can edit it really quickly rather than fidgeting with the GUI in path.
+1:38:281 小時 38 分鐘 28 秒All right, we're significantly over time. Any final thoughts by anyone here?
+1:38:331 小時 38 分鐘 33 秒Uh Scott, I had one question. And this might be a little more directed towards you.
+1:38:381 小時 38 分鐘 38 秒Um, you I heard you pitching in kind of about the code and stuff tonight and you were talking about how you're kind of
+1:38:451 小時 38 分鐘 45 秒more on the build side of things. Did you learn stuff more on your time or did you get interaction between you and the
+1:38:531 小時 38 分鐘 53 秒students to understand what the code's doing? Um, for this year's code. Yeah.
+1:39:011 小時 39 分鐘 1 秒Um, well, I I looked at most of it for the first time tonight. Uh I'm a software developer in my real life. Um
+1:39:091 小時 39 分鐘 9 秒this year I have spent a lot of time on build mostly in the CAD group. I've been I've been a CAD mentor now for the last
+1:39:161 小時 39 分鐘 16 秒couple of years and then once the robots built I sort of shift gears and I go back to code. Um I used to be primarily a code mentor um on the team and then
+1:39:251 小時 39 分鐘 25 秒once we got heavy into CAD I I kind of switched over there. So now for the next two days I'll be spending all my time
+1:39:331 小時 39 分鐘 33 秒with Fomia and Caleb to test autos and then after we're competing in Duth and then after Duth I'm sure we'll be
+1:39:411 小時 39 分鐘 41 秒fine-tuning our a lot of our code based on what we learn in Duth and I'll be spending I'll be spending most of my time as a mentor as a programming mentor
+1:39:491 小時 39 分鐘 49 秒for the rest of the season now I think is that does that answer your question?
+1:39:531 小時 39 分鐘 53 秒Yeah, because one of our struggles is like our most of our coaches and mentors are like mechanical, CAD, and electrical.
+1:40:011 小時 40 分鐘 1 秒So, it's like they don't understand what's going on inside the code. And when they tell us to do something, it's like, well, it doesn't exactly work like that.
+1:40:081 小時 40 分鐘 8 秒So, it's like how can we get it?
+1:40:111 小時 40 分鐘 11 秒That's hard. That's hard for a lot of people are scared of code. Um, you know, and that has nothing to do with just robotics. That's just in
+1:40:191 小時 40 分鐘 19 秒general. I I'm an entrepreneur. I talked to a lot of entrepreneurs. I've talked to a lot of technical startup founders that were building a coding startup, but
+1:40:271 小時 40 分鐘 27 秒they didn't code themselves. Um, and it's very difficult to convince people to say, "Hey, take a shot at this and try to learn some code." Because for some reason, it's just scary. It's okay.
+1:40:391 小時 40 分鐘 39 秒Code's not for everybody. Um but it is a tricky thing to do and it is hard to communicate um systems and sometimes I
+1:40:471 小時 40 分鐘 47 秒have to jump in and help our programming students um communicate with the either build students or build mentors when they want to do something and our
+1:40:551 小時 40 分鐘 55 秒programmers are struggling to un to explain you know why is this so hard um it's not easy I don't I don't have a
+1:41:021 小時 41 分鐘 2 秒great answer for you um you know my best advice is see if you can encourage some of your adults um to
+1:41:111 小時 41 分鐘 11 秒to learn how to code. I mean, if the kids do it, I think adults, somebody should be willing to take a shot at, too. Like, I had to learn CAD, right? I
+1:41:181 小時 41 分鐘 18 秒had to figure out how to learn CAD in order to go help our CAD students. Um, but it's hard. It's not an overnight thing, and there's no silver bullet.
+1:41:271 小時 41 分鐘 27 秒I don't I don't know that that advice was very helpful.
+1:41:301 小時 41 分鐘 30 秒No, it definitely is. I mean, it's definitely not something that I could have just sat down and looked at one day and understood everything. So,
+1:41:371 小時 41 分鐘 37 秒oh, I I know this stuff because we've been doing this command-based type programming now for quite some time and and we were doing it when I was a programming mentor, but I will say that
+1:41:461 小時 41 分鐘 46 秒Caleb and Aomia have done things this year that I had never even considered or hadn't seen before. So, I do feel like I'm playing catch-up. Um, and I I got to
+1:41:551 小時 41 分鐘 55 秒do my homework now in order to support them in the coming weeks. Yeah, we've been using commandbased for three years now, so it is starting to make a little
+1:42:041 小時 42 分鐘 4 秒bit more sense, but right off the bat, it was a little difficult because Yeah, I mean, I know you came out to help us.
+1:42:101 小時 42 分鐘 10 秒We're team 2472 when you came out and helped us last year with Pathfinder for a little while. So, yeah, it it um commandbased kind of
+1:42:181 小時 42 分鐘 18 秒flips iterative or loop programming, robot programming on its head. It does take a bit of time to get your head around it, that's for sure.
+1:42:271 小時 42 分鐘 27 秒All right. Uh, great question though, Ben. I really appreciate it. And by the way, call us again if you want us to come out. Um, FOMI has been very helpful
+1:42:351 小時 42 分鐘 35 秒to other teams and whenever we're not building our own robot or coding our own robot, um, I'm sure we'd be willing to come out and help Caleb as well. Caleb's
+1:42:431 小時 42 分鐘 43 秒helped a ton of teams this year on their swerve drives. Any any other questions, comments?
+1:42:521 小時 42 分鐘 52 秒All right. Thank you very much, Aphomia. Big round of applause for Aphomia here.
+1:42:561 小時 42 分鐘 56 秒amazing presentation. Um, for those watching online, Aomia is accepting scholarship offers and job offers, so
+1:43:051 小時 43 分鐘 5 秒um, send them all her way. Um, she's only a junior, so we have her for one more year at least. But, um, excellent
+1:43:131 小時 43 分鐘 13 秒presentation. Thank you and good questions everyone. I hope to see you all next week. Next week I I've
+1:43:211 小時 43 分鐘 21 秒forgotten again already. Um we're has one of our students is leading a a conversation about what did we learn at
+1:43:281 小時 43 分鐘 28 秒uh week one and so next week we're going to be talking all about game strategy that we observed, challenges we observed. Um we're going to do a full
+1:43:361 小時 43 分鐘 36 秒review of week one of competition and I look really look forward to that conversation.
+1:43:421 小時 43 分鐘 42 秒Also uh we have uh a battery how to how to man maintain your batteries correctly the following week and then after that
+1:43:501 小時 43 分鐘 50 秒schedule's open. So if anyone is interested in giving a presentation, uh please consider doing so.
+1:43:571 小時 43 分鐘 57 秒All right. Thanks everyone.
+1:44:021 小時 44 分鐘 2 秒Thank you very much. Good luck next week.
+1:44:091 小時 44 分鐘 9 秒That's it for this week's F FRC roundtable. Join us live all season long every Sunday night. Visit the website at
+1:44:171 小時 44 分鐘 17 秒team2052.com/roundable to sign up for weekly invites.
+1:44:241 小時 44 分鐘 24 秒In the meantime, keep building, keep learning, and we'll see you next week.
+

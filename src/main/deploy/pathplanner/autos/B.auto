@@ -11,6 +11,12 @@
           }
         },
         {
+          "type": "named",
+          "data": {
+            "name": "GetBall"
+          }
+        },
+        {
           "type": "path",
           "data": {
             "pathName": "b2"

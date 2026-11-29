@@ -14,6 +14,7 @@ import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.config.RobotConfig;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
+import com.pathplanner.lib.path.PathConstraints;
 
 import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.VecBuilder;
@@ -237,6 +238,17 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         }
     }
     // AUTO ------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    // Teleop button: pathfind back to a "home" pose from anywhere on the field
+    public Command goHome() {
+        PathConstraints constraints = new PathConstraints(
+            MetersPerSecond.of(3.0),
+            MetersPerSecondPerSecond.of(3.0),
+            DegreesPerSecond.of(540),
+            DegreesPerSecondPerSecond.of(720)
+        );
+        return AutoBuilder.pathfindToPoseFlipped(Constants.FieldConstants.kHomePose, constraints);
+    }
 
     /**
      * Returns a command that applies the specified control request to this swerve drivetrain.

@@ -45,7 +45,7 @@ public class RobotContainer {
 
     public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
     public final Elevator m_Elevator = new Elevator();
-    public final TestMotor m_TestMotor = new TestMotor(); // 裝在電梯上的機構（例如 pivot/wrist），不是電梯本體
+    public final TestMotor m_TestMotor = new TestMotor(); // mechanism mounted on the elevator (e.g. pivot/wrist), not the elevator itself
     public final intake m_Intake = new intake();
     public final VisionSubsystem m_VisionSubsystem = new VisionSubsystem();
     private final SendableChooser<Command> autChooser;
@@ -60,7 +60,7 @@ public class RobotContainer {
     }
 
     private void registerNamedCommand() {
-        // 電梯三個預設高度，直接給 auto 用
+        // Three elevator presets, available directly to autos
         NamedCommands.registerCommand("Top", m_Elevator.top());
         NamedCommands.registerCommand("Mid", m_Elevator.mid());
         NamedCommands.registerCommand("Down", m_Elevator.down());
@@ -120,6 +120,9 @@ public class RobotContainer {
 
         joystick.square().onTrue(m_TestMotor.goAngle(-360));
         joystick.circle().onTrue(m_TestMotor.goAngle(360));
+
+        // Hold to auto-drive home; releasing cancels it and gives control back to the driver
+        joystick.triangle().whileTrue(drivetrain.goHome());
         drivetrain.registerTelemetry(logger::telemeterize);
     }
 

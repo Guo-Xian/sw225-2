@@ -35,7 +35,7 @@ public class Elevator extends SubsystemBase {
       )
       .withCurrentLimits(
           new CurrentLimitsConfigs()
-              .withStatorCurrentLimit(Amps.of(80)) // TODO: 依實際馬達調整
+              .withStatorCurrentLimit(Amps.of(80)) // TODO: adjust for actual motor
               .withStatorCurrentLimitEnable(true)
       )
       .withSlot0(
@@ -47,7 +47,7 @@ public class Elevator extends SubsystemBase {
               .withKV(Constants.ElevatorConstants.kv)
               .withKA(Constants.ElevatorConstants.ka)
               .withKG(Constants.ElevatorConstants.kg)
-              .withGravityType(GravityTypeValue.Elevator_Static) // 電梯是垂直升降，用 Elevator_Static 而不是 Arm_Cosine
+              .withGravityType(GravityTypeValue.Elevator_Static) // Vertical elevator, so Elevator_Static instead of Arm_Cosine
       )
       .withMotionMagic(
           new MotionMagicConfigs()
@@ -57,7 +57,7 @@ public class Elevator extends SubsystemBase {
       )
       .withSoftwareLimitSwitch(
           new SoftwareLimitSwitchConfigs()
-              .withForwardSoftLimitEnable(false) // TODO: 有實際上下限位再打開並設定 threshold
+              .withForwardSoftLimitEnable(false) // TODO: enable and set threshold once real limits are known
               .withReverseSoftLimitEnable(false)
       );
 
@@ -80,13 +80,13 @@ public class Elevator extends SubsystemBase {
       System.out.println("Could not configure right elevator motor. Error: " + status.toString());
     }
 
-    // 右馬達跟隨左馬達，左右馬達鏡像安裝，方向相反
+    // Right motor follows the left motor; they're mounted mirrored, so direction is opposed
     m_right.setControl(new Follower(Constants.ElevatorConstants.LeftMotor_ID, MotorAlignmentValue.Opposed));
   }
 
   // ----------------------------------------------------------------------------------------------------
   public boolean atTarget() {
-    return Math.abs(m_left.getPosition().getValueAsDouble() - m_targetRotations) < 0.1; // TODO: 依實際精度調整容許誤差
+    return Math.abs(m_left.getPosition().getValueAsDouble() - m_targetRotations) < 0.1; // TODO: tune tolerance for actual precision
   }
 
   public Command goTo(double rotations) {

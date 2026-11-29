@@ -5,21 +5,35 @@
     "data": {
       "commands": [
         {
-          "type": "path",
+          "type": "sequential",
           "data": {
-            "pathName": "a1"
-          }
-        },
-        {
-          "type": "named",
-          "data": {
-            "name": "GetBall"
-          }
-        },
-        {
-          "type": "path",
-          "data": {
-            "pathName": "a2"
+            "commands": [
+              {
+                "type": "path",
+                "data": {
+                  "pathName": "a1"
+                }
+              },
+              {
+                "type": "parallel",
+                "data": {
+                  "commands": [
+                    {
+                      "type": "path",
+                      "data": {
+                        "pathName": "a2"
+                      }
+                    },
+                    {
+                      "type": "named",
+                      "data": {
+                        "name": "Down"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         }
       ]

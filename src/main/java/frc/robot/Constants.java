@@ -4,6 +4,9 @@
 
 package frc.robot;
 
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+
 /**
  * The Constants class provides a convenient place for teams to hold robot-wide numerical or boolean
  * constants. This class should not be used for any other purpose. All constants should be declared
@@ -19,7 +22,7 @@ public final class Constants {
 
   public static class CanIds  {
     public static final int kTestMotor_ID = 9;
-    public static final int kIntake_ID = 10; // TODO: 換成實際 CAN ID
+    public static final int kIntake_ID = 10; // TODO: replace with the real CAN ID
   }
   
   public static class VisionID {
@@ -86,6 +89,12 @@ public final class Constants {
 
   public static class IntakeConstants {
     public static final double kStatorCurrentLimit = 40; // Amps
+  }
+
+  public static class FieldConstants {
+    // Blue alliance perspective; auto-flipped for Red via AutoBuilder.pathfindToPoseFlipped
+    // TODO: replace with the real home coordinates (meters/degrees)
+    public static final Pose2d kHomePose = new Pose2d(1.5, 4.0, Rotation2d.fromDegrees(0));
   }
 
 }

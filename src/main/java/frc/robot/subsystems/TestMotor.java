@@ -75,7 +75,7 @@ public class TestMotor extends SubsystemBase {
 
   // ----------------------------------------------------------------------------------------------------
   public boolean atTarget() {
-    return Math.abs(m_fx.getPosition().getValueAsDouble() * 360 - RRR) < 2; // 容許誤差 2 度
+    return Math.abs(m_fx.getPosition().getValueAsDouble() * 360 - RRR) < 2; // 2 degree tolerance
   }
 
   public Command goAngle(double DD){
