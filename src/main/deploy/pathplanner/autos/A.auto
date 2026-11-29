@@ -7,19 +7,19 @@
         {
           "type": "path",
           "data": {
-            "pathName": "Example Path"
+            "pathName": "a1"
           }
         },
         {
           "type": "named",
           "data": {
-            "name": "1"
+            "name": "GetBall"
           }
         },
         {
-          "type": "deadline",
+          "type": "path",
           "data": {
-            "commands": []
+            "pathName": "a2"
           }
         }
       ]

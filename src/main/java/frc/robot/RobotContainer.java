@@ -23,7 +23,9 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.Constants.*;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
+import frc.robot.subsystems.Elevator;
 import frc.robot.subsystems.VisionSubsystem;
+import frc.robot.subsystems.intake;
 import frc.robot.subsystems.TestMotor;
 
 public class RobotContainer {
@@ -42,16 +44,43 @@ public class RobotContainer {
     private final CommandPS5Controller joystick = new CommandPS5Controller(OperatorConstants.kDriverControllerPort);
 
     public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
-    public final TestMotor m_TestMotor = new TestMotor();
+    public final Elevator m_Elevator = new Elevator();
+    public final TestMotor m_TestMotor = new TestMotor(); // 裝在電梯上的機構（例如 pivot/wrist），不是電梯本體
+    public final intake m_Intake = new intake();
     public final VisionSubsystem m_VisionSubsystem = new VisionSubsystem();
     private final SendableChooser<Command> autChooser;
 
     public RobotContainer() {
-        
+        registerNamedCommand();
+
         autChooser = AutoBuilder.buildAutoChooser();
         SmartDashboard.putData("autoChooser", autChooser);
         configureBindings();
 
+    }
+
+    private void registerNamedCommand() {
+        // 電梯三個預設高度，直接給 auto 用
+        NamedCommands.registerCommand("Top", m_Elevator.top());
+        NamedCommands.registerCommand("Mid", m_Elevator.mid());
+        NamedCommands.registerCommand("Down", m_Elevator.down());
+
+        NamedCommands.registerCommand("GetBall", Commands.deadline(
+            m_Elevator.down(),
+            m_Intake.run(0.6)
+        ));
+
+        NamedCommands.registerCommand("Score", Commands.sequence(
+            Commands.deadline(
+                m_Elevator.top(),
+                m_Intake.run(0.3)
+            ),
+            Commands.parallel(
+                m_Elevator.mid(),
+                m_Intake.run(-0.6).withTimeout(1)
+            ),
+            m_Intake.stop()
+        ));
     }
 
     private void configureBindings() {
@@ -87,7 +116,7 @@ public class RobotContainer {
 
         // Reset the field-centric heading on left bumper press.
         // joystick.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
-        joystick.options().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
+        joystick.create().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
 
         joystick.square().onTrue(m_TestMotor.goAngle(-360));
         joystick.circle().onTrue(m_TestMotor.goAngle(360));

@@ -3,16 +3,16 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 2.4126296958855096,
-        "y": 0.603327370304114
+        "x": 2.8,
+        "y": 0.6
       },
       "prevControl": null,
       "nextControl": {
-        "x": 3.4126296958855087,
-        "y": 0.603327370304114
+        "x": 3.799999999999997,
+        "y": 0.6
       },
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "1"
     },
     {
       "anchor": {
@@ -21,14 +21,19 @@
       },
       "prevControl": {
         "x": 5.825939177101969,
-        "y": 0.603327370304114
+        "y": 0.6033273703041141
       },
       "nextControl": null,
       "isLocked": false,
       "linkedName": null
     }
   ],
-  "rotationTargets": [],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0,
+      "rotationDegrees": 0.0
+    }
+  ],
   "constraintZones": [],
   "pointTowardsZones": [],
   "eventMarkers": [],
