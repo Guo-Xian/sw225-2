@@ -8,8 +8,11 @@ import static edu.wpi.first.units.Units.*;
 
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
-
+import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.auto.NamedCommands;
+import com.pathplanner.lib.events.EventTrigger;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -21,10 +24,11 @@ import frc.robot.Constants.*;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.VisionSubsystem;
+import frc.robot.subsystems.TestMotor;
 
 public class RobotContainer {
     private double MaxSpeed = 0.2 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
-    private double MaxAngularRate = RotationsPerSecond.of(0.75).in(RadiansPerSecond); // 3/4 of a rotation per second max angular velocity
+    private double MaxAngularRate = RotationsPerSecond.of(0.2).in(RadiansPerSecond); // 3/4 of a rotation per second max angular velocity
 
     /* Setting up bindings for necessary control of the swerve drive platform */
     private final SwerveRequest.FieldCentric drive = new SwerveRequest.FieldCentric()
@@ -38,18 +42,16 @@ public class RobotContainer {
     private final CommandPS5Controller joystick = new CommandPS5Controller(OperatorConstants.kDriverControllerPort);
 
     public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
-    // public final GoodMotor m_GoodMotor = new GoodMotor();
+    public final TestMotor m_TestMotor = new TestMotor();
     public final VisionSubsystem m_VisionSubsystem = new VisionSubsystem();
-
+    private final SendableChooser<Command> autChooser;
 
     public RobotContainer() {
-        // AUTO ------------------------------------------------------------------------------------------------------------------------------------------------------
-        // NamedCommands.registerCommand("GoodMotor", GoodMotor.goToAngle(0));
-
+        
+        autChooser = AutoBuilder.buildAutoChooser();
+        SmartDashboard.putData("autoChooser", autChooser);
         configureBindings();
 
-        // m_autoChooser = AutoBuilder.buildAutoChooser();
-        // SmartDashboard.putData("Auto Mode", m_autoChooser);
     }
 
     private void configureBindings() {
@@ -87,27 +89,13 @@ public class RobotContainer {
         // joystick.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
         joystick.options().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
 
+        joystick.square().onTrue(m_TestMotor.goAngle(-360));
+        joystick.circle().onTrue(m_TestMotor.goAngle(360));
         drivetrain.registerTelemetry(logger::telemeterize);
     }
 
     public Command getAutonomousCommand() {
-        // return m_autoChooser.getSelected();
-
-        // Simple drive forward auton
-        final var idle = new SwerveRequest.Idle();
-        return Commands.sequence(
-            // Reset our field centric heading to match the robot
-            // facing away from our alliance station wall (0 deg).
-            drivetrain.runOnce(() -> drivetrain.seedFieldCentric(Rotation2d.kZero)),
-            // Then slowly drive forward (away from us) for 5 seconds.
-            drivetrain.applyRequest(() ->
-                drive.withVelocityX(0.5)
-                    .withVelocityY(0)
-                    .withRotationalRate(0)
-            )
-            .withTimeout(5.0),
-            // Finally idle for the rest of auton
-            drivetrain.applyRequest(() -> idle)
-        );
+        Command auto = autChooser.getSelected();
+        return auto;
     }
 }

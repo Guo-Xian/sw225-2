@@ -20,7 +20,7 @@ import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.MotionMagicExpoVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 
-public class goodmotor extends SubsystemBase {
+public class TestMotor extends SubsystemBase {
   private final TalonFX m_fx = new TalonFX(Constants.CanIds.kTestMotor_ID);
   private final MotionMagicExpoVoltage m_mmReq = new MotionMagicExpoVoltage(0);
   private double RRR = 0;
@@ -29,7 +29,7 @@ public class goodmotor extends SubsystemBase {
 
   // ----------------------------------------------------------------------------------------------------
   /** Creates a new ExampleSubsystem. */
-  public goodmotor() {
+  public TestMotor() {
     TalonFXConfiguration cfg = new TalonFXConfiguration();
 
     // motor up & down limit
@@ -89,11 +89,11 @@ public class goodmotor extends SubsystemBase {
   }
 
   // ----------------------------------------------------------------------------------------------------
-  public Command goAA(double DD){
+  public Command goAngle(double DD){
     return Commands.runOnce(() -> RRR = DD, this);
   }
 
-  public Command addAA(double DD){
+  public Command addAngle(double DD){
     return Commands.runOnce(() -> RRR = RRR + DD, this);
   }
 
